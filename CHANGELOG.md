@@ -2,6 +2,20 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [0.2.2] - 2026-12-27
+
+- Forbidden-field variants block by canonical name at any depth:
+  `api-key`, `api_key`, `APIKey`, `" token "`, `accessToken`,
+  `bearer-token`, zero-width and homoglyph spellings.
+- Schema is closed: `additionalProperties: false` in
+  `schema.json` and in the executor; unknown fields, fields on
+  the wrong verb (`suite`/`tarefa_id`), unregistered suites and
+  whitespace/control characters in id fields block by name.
+- Proof is complete: `prova_hash`, `assinatura` and `hash` are
+  full 64-hex, bound to `tarefa_id`/`suite`; unsigned responses
+  are explicitly `assinado: false` with empty proof and never
+  verify. Extra/truncated/tampered proof fields fail.
+
 ## [0.2.1] - 2026-12-27
 
 ### Fixed

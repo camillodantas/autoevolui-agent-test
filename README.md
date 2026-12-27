@@ -88,7 +88,7 @@ not adoption.
 
 ## Version
 
-Current test-surface version: **0.2.1**. See [`CHANGELOG.md`](CHANGELOG.md).
+Current test-surface version: **0.2.2**. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

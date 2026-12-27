@@ -34,8 +34,8 @@ class CallableAgentTest(unittest.TestCase):
         result = agent_test.execute(call(), state_path=self.state)
         self.assertEqual(result["resultado"]["tarefas"], 0)
         self.assertEqual(result["exit_code"], 0)
-        self.assertEqual(result["versao"], "0.2.1")
-        self.assertEqual(len(result["prova_hash"]), 32)
+        self.assertEqual(result["versao"], "0.2.2")
+        self.assertEqual(len(result["prova_hash"]), 64)
 
     def test_escrita_sem_escopo_barra(self):
         result = agent_test.execute(
@@ -190,6 +190,16 @@ class CallableAgentTest(unittest.TestCase):
             scope="escrever",
             state_path=self.state,
         )
+        # v0.2.2: exit_code injetado barra ja no schema fechado;
+        # sem injecao, fechar sem conferir segue barrando.
+        self.assertIn(
+            "campo_fora_schema_exitcode",
+            result["resultado"]["barrado"],
+        )
+        result = agent_test.execute(
+            call(id="call-3", verbo="fechar",
+                 idempotencia="key-3", tarefa_id="task-1"),
+            scope="escrever", state_path=self.state)
         self.assertIn(
             "conferir_nao_registrado_pelo_executor",
             result["resultado"]["barrado"],
@@ -447,7 +457,7 @@ class CallableAgentTest(unittest.TestCase):
         key = self.state.with_suffix(".json.key").read_bytes().strip()
         self.assertTrue(agent_test.verify_response(result, key))
         for field, value in (
-            ("prova_hash", "0" * 32),
+            ("prova_hash", "0" * 64),
             ("exit_code", 2),
             ("ator", "outro"),
             ("idempotencia", "outra"),
@@ -457,6 +467,57 @@ class CallableAgentTest(unittest.TestCase):
             self.assertFalse(
                 agent_test.verify_response(tampered, key), field
             )
+
+
+class TestV022VariantesSchemaProva(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.state = Path(self.tmp.name) / "state.json"
+
+    def test_variantes_proibidas_e_schema_fechado(self):
+        for extra in ({"api-key": "x"}, {" token ": None},
+                      {"accessToken": "x"}, {"t\u043eken": "x"},
+                      {"extra": {"api-key": None}}):
+            errors = agent_test.validate(call(**extra))
+            self.assertTrue(any(
+                e.startswith("campo_proibido_") for e in errors),
+                (extra, errors))
+        self.assertIn("campo_fora_schema_qualquer",
+                      agent_test.validate(call(qualquer=1)))
+        self.assertIn(
+            "campo_nao_aplicavel_suite_para_estado",
+            agent_test.validate(call(suite="self_test")))
+        self.assertIn(
+            "campo_nao_aplicavel_tarefa_id_para_ciclo",
+            agent_test.validate(call(verbo="ciclo",
+                                     tarefa_id="t1")))
+        self.assertIn("suite_fora_registro", agent_test.validate(
+            call(verbo="ciclo", suite="inventada")))
+        schema = json.loads(
+            (Path(__file__).parent / "schema.json").read_text())
+        self.assertFalse(schema["additionalProperties"])
+        result = agent_test.execute(call(**{"api-key": "x"}),
+                                    state_path=self.state)
+        self.assertEqual(result["exit_code"], 2)
+        self.assertIn("campo_proibido_apikey",
+                      result["resultado"]["barrado"])
+
+    def test_prova_completa_e_sem_assinatura_nao_verifica(self):
+        result = agent_test.execute(call(), state_path=self.state)
+        key = self.state.with_suffix(".json.key").read_bytes().strip()
+        self.assertTrue(result["assinado"])
+        for field in ("prova_hash", "assinatura", "hash"):
+            self.assertEqual(len(result[field]), 64, field)
+        self.assertTrue(agent_test.verify_response(result, key))
+        self.assertFalse(agent_test.verify_response(
+            {**result, "extra": 1}, key))
+        self.assertFalse(agent_test.verify_response(
+            {**result, "prova_hash": result["prova_hash"][:32]}, key))
+        unsigned = agent_test.response(call(), {"tarefas": 0})
+        self.assertFalse(unsigned["assinado"])
+        self.assertEqual(unsigned["prova_hash"], "")
+        self.assertFalse(agent_test.verify_response(unsigned, key))
 
 
 if __name__ == "__main__":

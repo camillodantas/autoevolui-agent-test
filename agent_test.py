@@ -6,7 +6,7 @@ small, generic envelope contract and executes only harmless verbs against
 ephemeral local state. It has no personal memory, no network access, no
 shell command input, and no irreversible action.
 
-Version 0.2.1 closes the duplicate/exit/state/proof gaps found by external
+Version 0.2.2 closes the forbidden-variant/schema/proof gaps and 0.2.1 closed the duplicate/exit/state/proof gaps found by external
 adversarial testing: duplicate JSON keys and duplicate accepted call/task
 ids block without consuming idempotency, semantic barriers do not consume
 idempotency, the CLI exit code mirrors the signed result, signed state is
@@ -22,10 +22,12 @@ import hashlib
 import hmac
 import json
 import os
+import re
 import secrets
 import stat
 import subprocess
 import sys
+import unicodedata
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -34,7 +36,7 @@ try:
 except ImportError:  # pragma: no cover - non-POSIX fallback
     fcntl = None  # type: ignore[assignment]
 
-VERSION = "0.2.1"
+VERSION = "0.2.2"
 GATES = ("padrao", "lei;plataforma;gate_dono")
 SCOPES = {"ler": 0, "escrever": 1, "aprovacao": 2}
 VERBS = {
@@ -50,10 +52,55 @@ VERBS = {
     "exportar": ("aprovacao", True),
 }
 REQUIRED = ("id", "verbo", "ator", "idempotencia", "gate")
+# Canonical names after normalization (separators removed):
+# api-key, " token ", accessToken and homoglyph variants land
+# on the same name instead of bypassing an exact-match list.
 PROHIBITED_KEYS = {
-    "shell", "cmd", "cmd_livre", "command", "senha", "password",
-    "token", "segredo", "secret", "cookie", "api_key", "apikey",
+    "shell", "cmd", "cmdlivre", "command", "comando", "senha",
+    "password", "passwd", "token", "segredo", "secret", "cookie",
+    "apikey", "authorization", "auth", "credential", "credentials",
+    "credencial", "credenciais", "privatekey", "session", "sessao",
 }
+_PROHIBITED_SEGMENTS = PROHIBITED_KEYS - {"cmdlivre", "apikey",
+                                          "privatekey"}
+_HOMOGLYPHS = str.maketrans({
+    "а": "a", "е": "e", "о": "o", "р": "p", "с": "c", "х": "x",
+    "у": "y", "і": "i", "ј": "j", "ѕ": "s", "һ": "h", "к": "k",
+    "м": "m", "н": "h", "т": "t", "в": "b", "α": "a", "ε": "e",
+    "ι": "i", "κ": "k", "ν": "v", "ο": "o", "ρ": "p", "τ": "t",
+    "υ": "u", "χ": "x", "ω": "w", "ı": "i", "ℓ": "l",
+})
+ALLOWED_FIELDS = set(REQUIRED) | {"tarefa_id", "suite"}
+_FIELDS_BY_VERB = {verb: set(REQUIRED) for verb in VERBS}
+for _verb in ("abrir", "conferir", "fechar"):
+    _FIELDS_BY_VERB[_verb].add("tarefa_id")
+for _verb in ("conferir", "ciclo"):
+    _FIELDS_BY_VERB[_verb].add("suite")
+
+
+def _normalize_key(key: Any) -> tuple[str, list[str]]:
+    text = unicodedata.normalize("NFKC", str(key))
+    text = re.sub(r"(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])",
+                  " ", text)
+    text = text.casefold().translate(_HOMOGLYPHS)
+    text = unicodedata.normalize("NFKD", text)
+    text = "".join(c for c in text if not unicodedata.combining(c)
+                   and unicodedata.category(c) not in ("Cf", "Cc"))
+    segments = [part for part in re.split(r"[^a-z0-9]+", text) if part]
+    return "".join(segments), segments
+
+
+def _prohibited_canonical(key: Any) -> str | None:
+    joined, segments = _normalize_key(key)
+    candidates = [joined, joined.rstrip("0123456789"), *segments,
+                  *[part.rstrip("0123456789") for part in segments]]
+    for candidate in candidates:
+        if candidate in PROHIBITED_KEYS:
+            return candidate
+    for candidate in candidates:
+        if candidate in _PROHIBITED_SEGMENTS:
+            return candidate
+    return None
 SUITES = {
     "self_test": [sys.executable, "-m", "unittest", "test_agent_test.py"],
 }
@@ -102,8 +149,9 @@ def _prohibited_paths(value: Any, prefix: str = "") -> list[str]:
             path = f"{prefix}.{key}" if prefix else str(key)
             # Presence is enough: null/""/false/0/[]/{} must not bypass
             # the barrier (GPT audit delta, 2026-12-27).
-            if str(key).lower() in PROHIBITED_KEYS:
-                found.append(path)
+            canonical = _prohibited_canonical(key)
+            if canonical:
+                found.append(canonical)
             found.extend(_prohibited_paths(item, path))
     elif isinstance(value, list):
         for index, item in enumerate(value):
@@ -125,11 +173,26 @@ def validate(call: Any, scope: str = "ler", seen: set[str] | None = None) -> lis
 
     for path in _prohibited_paths(call):
         errors.append(f"campo_proibido_{path}")
+    for key in call:
+        if key not in ALLOWED_FIELDS and not _prohibited_canonical(key):
+            joined = _normalize_key(key)[0] or "campo"
+            errors.append(f"campo_fora_schema_{joined[:48]}")
+    for field in ("id", "ator", "idempotencia", "tarefa_id"):
+        value = call.get(field)
+        if isinstance(value, str) and value.strip() and (
+            len(value) > 128 or any(c.isspace() for c in value)
+            or any(unicodedata.category(c) in ("Cf", "Cc")
+                   for c in value)
+        ):
+            errors.append(f"campo_formato_invalido_{field}")
 
     verb = call.get("verbo")
     if verb not in VERBS:
         errors.append("verbo_fora_allowlist")
         return errors
+    for field in ("tarefa_id", "suite"):
+        if field in call and field not in _FIELDS_BY_VERB[verb]:
+            errors.append(f"campo_nao_aplicavel_{field}_para_{verb}")
 
     minimum_scope, _ = VERBS[verb]
     if SCOPES.get(scope, -1) < SCOPES[minimum_scope]:
@@ -146,6 +209,8 @@ def validate(call: Any, scope: str = "ler", seen: set[str] | None = None) -> lis
     if verb in {"conferir", "ciclo"} and "suite" in call:
         if not isinstance(call["suite"], str):
             errors.append("tipo_invalido_suite")
+        elif call["suite"] not in SUITES:
+            errors.append("suite_fora_registro")
     return errors
 
 
@@ -179,8 +244,8 @@ def _proof_material(body: dict[str, Any]) -> dict[str, Any]:
     return {
         name: body.get(name)
         for name in (
-            "id", "verbo", "ator", "idempotencia", "resultado",
-            "exit_code", "versao",
+            "id", "verbo", "ator", "idempotencia", "tarefa_id",
+            "suite", "resultado", "exit_code", "versao", "assinado",
         )
     }
 
@@ -193,19 +258,23 @@ def response(
         "verbo": call.get("verbo"),
         "ator": call.get("ator"),
         "idempotencia": call.get("idempotencia"),
+        "tarefa_id": call.get("tarefa_id"),
+        "suite": call.get("suite"),
         "resultado": result,
         "exit_code": _result_exit_code(result),
         "versao": VERSION,
+        "assinado": key is not None,
     }
     if key is not None:
-        body["prova_hash"] = _sign(_proof_material(body), key)[:32]
+        # Full 64-hex proof: no truncation anywhere.
+        body["prova_hash"] = _sign(_proof_material(body), key)
         body["assinatura"] = _sign(body, key)
     else:
-        # Unsigned errors still carry a content hash for correlation, but
-        # verify_response() rejects them: a hash alone is not proof.
-        body["prova_hash"] = hashlib.sha256(
-            _canonical(_proof_material(body))
-        ).hexdigest()[:32]
+        # Unsigned: empty proof, explicitly marked. A bare hash is
+        # correlation, never proof; verify_response() rejects it.
+        body["prova_hash"] = ""
+        body["assinatura"] = ""
+    body["hash"] = hashlib.sha256(_canonical(body)).hexdigest()
     return body
 
 
@@ -213,7 +282,13 @@ def verify_response(body: Any, key: bytes) -> bool:
     """Verify exit, proof hash and HMAC signature; tampering fails."""
     if not isinstance(body, dict):
         return False
-    if body.get("versao") != VERSION:
+    if set(body) != {
+        "id", "verbo", "ator", "idempotencia", "tarefa_id", "suite",
+        "resultado", "exit_code", "versao", "assinado",
+        "prova_hash", "assinatura", "hash",
+    }:
+        return False
+    if body.get("versao") != VERSION or body.get("assinado") is not True:
         return False
     if not isinstance(body.get("resultado"), dict):
         return False
@@ -221,13 +296,23 @@ def verify_response(body: Any, key: bytes) -> bool:
         return False
     proof = body.get("prova_hash")
     signature = body.get("assinatura")
-    if not isinstance(proof, str) or not isinstance(signature, str):
+    digest = body.get("hash")
+    for value in (proof, signature, digest):
+        if not isinstance(value, str) or re.fullmatch(
+            r"[0-9a-f]{64}", value
+        ) is None:
+            return False
+    if not hmac.compare_digest(proof, _sign(_proof_material(body), key)):
         return False
-    expected_proof = _sign(_proof_material(body), key)[:32]
-    if not hmac.compare_digest(proof, expected_proof):
+    unsigned = {
+        name: value for name, value in body.items()
+        if name not in ("assinatura", "hash")
+    }
+    if not hmac.compare_digest(signature, _sign(unsigned, key)):
         return False
-    unsigned = {name: value for name, value in body.items() if name != "assinatura"}
-    return hmac.compare_digest(signature, _sign(unsigned, key))
+    expected = hashlib.sha256(_canonical(
+        {**unsigned, "assinatura": signature})).hexdigest()
+    return hmac.compare_digest(digest, expected)
 
 
 class StateError(ValueError):
@@ -440,6 +525,8 @@ def _execute_locked(
             result["gates_aceitos"] = list(GATES)
         if "verbo_fora_allowlist" in errors:
             result["verbos_aceitos"] = sorted(VERBS)
+        if "suite_fora_registro" in errors:
+            result["suites_aceitas"] = sorted(SUITES)
         return response(call, result, key)
 
     verb = call["verbo"]

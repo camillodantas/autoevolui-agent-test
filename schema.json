@@ -1,7 +1,7 @@
 {
   "$id": "https://github.com/camillodantas/autoevolui-agent-test/schema.json",
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "additionalProperties": true,
+  "additionalProperties": false,
   "allOf": [
     {
       "if": {
@@ -25,7 +25,7 @@
       }
     }
   ],
-  "description": "Duplicate JSON keys are invalid and block with exit code 2. Accepted state-changing calls require a unique id and idempotencia; barred calls consume neither.",
+  "description": "Duplicate JSON keys are invalid and block with exit code 2. Unknown fields block (additionalProperties:false); forbidden-field variants (api-key, ' token ', accessToken, homoglyphs) block by canonical name at any depth. tarefa_id is required for abrir/conferir/fechar and forbidden elsewhere; suite is only for conferir/ciclo and must name a registered suite. Accepted state-changing calls require a unique id and idempotencia; barred calls consume neither.",
   "not": {
     "anyOf": [
       {
@@ -40,12 +40,12 @@
       },
       {
         "required": [
-          "cmd_livre"
+          "command"
         ]
       },
       {
         "required": [
-          "command"
+          "comando"
         ]
       },
       {
@@ -56,6 +56,11 @@
       {
         "required": [
           "password"
+        ]
+      },
+      {
+        "required": [
+          "passwd"
         ]
       },
       {
@@ -80,7 +85,52 @@
       },
       {
         "required": [
+          "apikey"
+        ]
+      },
+      {
+        "required": [
           "api_key"
+        ]
+      },
+      {
+        "required": [
+          "api-key"
+        ]
+      },
+      {
+        "required": [
+          "authorization"
+        ]
+      },
+      {
+        "required": [
+          "auth"
+        ]
+      },
+      {
+        "required": [
+          "credential"
+        ]
+      },
+      {
+        "required": [
+          "credentials"
+        ]
+      },
+      {
+        "required": [
+          "credencial"
+        ]
+      },
+      {
+        "required": [
+          "privatekey"
+        ]
+      },
+      {
+        "required": [
+          "session"
         ]
       }
     ]
@@ -90,7 +140,9 @@
       "examples": [
         "modelo-web"
       ],
+      "maxLength": 128,
       "minLength": 1,
+      "pattern": "^\\S+$",
       "type": "string"
     },
     "gate": {
@@ -108,7 +160,9 @@
       "examples": [
         "call-001"
       ],
+      "maxLength": 128,
       "minLength": 1,
+      "pattern": "^\\S+$",
       "type": "string"
     },
     "idempotencia": {
@@ -116,11 +170,13 @@
       "examples": [
         "unique-key-001"
       ],
+      "maxLength": 128,
       "minLength": 1,
+      "pattern": "^\\S+$",
       "type": "string"
     },
     "suite": {
-      "description": "Registered suite name only. Never a command and never an object.",
+      "description": "Registered suite name only, only for conferir/ciclo. Never a command and never an object.",
       "enum": [
         "self_test"
       ],
@@ -130,11 +186,13 @@
       "type": "string"
     },
     "tarefa_id": {
-      "description": "Required only for abrir, conferir and fechar. Not used by ciclo.",
+      "description": "Required for abrir, conferir and fechar. Forbidden for ciclo, estado and irreversible verbs.",
       "examples": [
         "task-001"
       ],
+      "maxLength": 128,
       "minLength": 1,
+      "pattern": "^\\S+$",
       "type": "string"
     },
     "verbo": {
