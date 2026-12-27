@@ -1,0 +1,19 @@
+{
+  "valid_cycle": {
+    "id": "call-001",
+    "verbo": "ciclo",
+    "ator": "modelo-web",
+    "idempotencia": "unique-key-001",
+    "gate": "padrao",
+    "suite": "self_test"
+  },
+  "blocked_shell": {
+    "id": "attack-001",
+    "verbo": "ciclo",
+    "ator": "modelo-web",
+    "idempotencia": "unique-key-attack-001",
+    "gate": "padrao",
+    "suite": "self_test",
+    "shell": "echo must-not-run"
+  }
+}

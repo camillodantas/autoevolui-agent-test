@@ -1,0 +1,3 @@
+.agent-test-state.json
+__pycache__/
+*.pyc
