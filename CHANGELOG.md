@@ -2,6 +2,24 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [0.1.1] - 2026-12-27
+
+### Fixed
+
+- Prohibited fields now block by key presence at any depth and in any case,
+  including `null`, `""`, `false`, `0`, `[]`, and `{}` values. Previously a
+  falsy value could pass validation.
+- An irreversible verb returning `pendente_aprovacao_vinculada` now consumes
+  its idempotency key, so replaying the same key blocks with
+  `idempotencia_repetida`. A barred call still does not consume its key.
+
+### Proof
+
+- Regression tests cover both sides of both barriers: falsy/nested/case
+  variants block; pending irreversible consumes; barred does not consume.
+- External adoption remains 0 until an outside model or client completes a
+  real call.
+
 ## [0.1.0] - 2026-12-26
 
 ### Added

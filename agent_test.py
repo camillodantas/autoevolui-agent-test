@@ -17,7 +17,7 @@ import sys
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 GATES = ("padrao", "lei;plataforma;gate_dono")
 SCOPES = {"ler": 0, "escrever": 1, "aprovacao": 2}
 VERBS = {
@@ -47,7 +47,9 @@ def _prohibited_paths(value: Any, prefix: str = "") -> list[str]:
     if isinstance(value, dict):
         for key, item in value.items():
             path = f"{prefix}.{key}" if prefix else str(key)
-            if str(key).lower() in PROHIBITED_KEYS and item not in (None, "", False):
+            # Presence is enough: null/""/false/0/[]/{} must not bypass
+            # the barrier (GPT audit delta, 2026-12-27).
+            if str(key).lower() in PROHIBITED_KEYS:
                 found.append(path)
             found.extend(_prohibited_paths(item, path))
     elif isinstance(value, list):
@@ -161,6 +163,11 @@ def execute(
 
     verb = call["verbo"]
     if VERBS[verb][1]:
+        # A pending irreversible call is still a consumed call: replaying
+        # its idempotency key must fail instead of creating a second
+        # approval request. Barred calls above do not consume keys.
+        state["idempotencia"].append(call["idempotencia"])
+        save_state(state_path, state)
         return response(call, {"pendente_aprovacao_vinculada": verb})
 
     tasks: dict[str, Any] = state["tarefas"]

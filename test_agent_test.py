@@ -97,6 +97,52 @@ class CallableAgentTest(unittest.TestCase):
         )
         self.assertIn("idempotencia_repetida", result["resultado"]["barrado"])
 
+    def test_campo_proibido_falsy_aninhado_e_caixa_barra(self):
+        for value in (None, "", False, 0, [], {}):
+            with self.subTest(value=repr(value)):
+                result = agent_test.execute(
+                    call(payload=[{"TOKEN": value}]),
+                    state_path=self.state,
+                )
+                self.assertTrue(
+                    any(
+                        "campo_proibido" in item
+                        for item in result["resultado"]["barrado"]
+                    )
+                )
+
+    def test_irreversivel_pendente_consome_idempotencia(self):
+        first = agent_test.execute(
+            call(verbo="publicar"), scope="aprovacao", state_path=self.state
+        )
+        second = agent_test.execute(
+            call(id="call-2", verbo="publicar"),
+            scope="aprovacao",
+            state_path=self.state,
+        )
+        self.assertEqual(
+            first["resultado"], {"pendente_aprovacao_vinculada": "publicar"}
+        )
+        self.assertIn("idempotencia_repetida", second["resultado"]["barrado"])
+
+    def test_chamada_barrada_nao_consome_idempotencia(self):
+        barred = agent_test.execute(
+            call(verbo="publicar", shell=None),
+            scope="aprovacao",
+            state_path=self.state,
+        )
+        pending = agent_test.execute(
+            call(id="call-2", verbo="publicar"),
+            scope="aprovacao",
+            state_path=self.state,
+        )
+        self.assertTrue(
+            any("campo_proibido" in item for item in barred["resultado"]["barrado"])
+        )
+        self.assertEqual(
+            pending["resultado"], {"pendente_aprovacao_vinculada": "publicar"}
+        )
+
     def test_fluxo_abrir_conferir_fechar(self):
         original = agent_test.run_suite
         agent_test.run_suite = lambda name: (0, "ok")
