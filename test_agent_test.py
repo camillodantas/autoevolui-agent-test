@@ -1,7 +1,11 @@
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import agent_test
 
@@ -29,7 +33,9 @@ class CallableAgentTest(unittest.TestCase):
     def test_estado_valido(self):
         result = agent_test.execute(call(), state_path=self.state)
         self.assertEqual(result["resultado"]["tarefas"], 0)
-        self.assertEqual(len(result["prova_hash"]), 16)
+        self.assertEqual(result["exit_code"], 0)
+        self.assertEqual(result["versao"], "0.2.1")
+        self.assertEqual(len(result["prova_hash"]), 32)
 
     def test_escrita_sem_escopo_barra(self):
         result = agent_test.execute(
@@ -55,6 +61,7 @@ class CallableAgentTest(unittest.TestCase):
         self.assertEqual(
             result["resultado"], {"pendente_aprovacao_vinculada": "publicar"}
         )
+        self.assertEqual(result["exit_code"], 3)
 
     def test_suite_objeto_barra_por_tipo(self):
         result = agent_test.execute(
@@ -247,6 +254,209 @@ class CallableAgentTest(unittest.TestCase):
         self.assertEqual(opened["resultado"]["status"], "aberta")
         self.assertEqual(checked["resultado"]["exit_code"], 0)
         self.assertEqual(closed["resultado"]["status"], "fechada_verificada")
+        self.assertEqual(closed["exit_code"], 0)
+
+    def test_chave_json_duplicada_barra_cli_exit_2(self):
+        raw = (
+            '{"id":"dup","verbo":"estado","verbo":"publicar",'
+            '"ator":"a","idempotencia":"kdup","gate":"padrao"}'
+        )
+        with self.assertRaises(agent_test.DuplicateKeyError):
+            agent_test.parse_json_strict(raw)
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(Path(agent_test.__file__).resolve()),
+                "--scope", "aprovacao",
+                "--state", str(self.state),
+                "--envelope", raw,
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(completed.returncode, 2, completed.stdout)
+        body = json.loads(completed.stdout)
+        self.assertEqual(body["barrado"], ["chave_duplicada_verbo"])
+        self.assertEqual(body["exit_code"], 2)
+        self.assertFalse(self.state.exists())
+
+    def test_barrado_semantico_nao_consome_e_cli_exit_2(self):
+        original = agent_test.run_suite
+        agent_test.run_suite = lambda name: (0, "ok")
+        try:
+            barred = agent_test.execute(
+                call(verbo="ciclo", suite="inventada"),
+                scope="escrever",
+                state_path=self.state,
+            )
+            retry = agent_test.execute(
+                call(id="call-2", verbo="ciclo"),
+                scope="escrever",
+                state_path=self.state,
+            )
+        finally:
+            agent_test.run_suite = original
+        self.assertEqual(barred["exit_code"], 2)
+        self.assertEqual(retry["resultado"]["status"], "fechada_verificada")
+
+        completed = subprocess.run(
+            [
+                sys.executable,
+                str(Path(agent_test.__file__).resolve()),
+                "--state", str(self.state),
+                "--envelope", json.dumps(call(
+                    id="call-3", idempotencia="key-3", gate="sem_gate"
+                )),
+            ],
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+        self.assertEqual(completed.returncode, 2, completed.stdout)
+        self.assertEqual(json.loads(completed.stdout)["exit_code"], 2)
+
+    def test_chamada_e_tarefa_duplicadas_nao_sobrescrevem(self):
+        original = agent_test.run_suite
+        agent_test.run_suite = lambda name: (0, "ok")
+        try:
+            first = agent_test.execute(
+                call(verbo="ciclo"), scope="escrever", state_path=self.state
+            )
+            duplicate_call = agent_test.execute(
+                call(verbo="ciclo", idempotencia="key-2"),
+                scope="escrever",
+                state_path=self.state,
+            )
+            duplicate_task = agent_test.execute(
+                call(
+                    id="call-2",
+                    verbo="abrir",
+                    idempotencia="key-2",
+                    tarefa_id="ciclo-call-1",
+                ),
+                scope="escrever",
+                state_path=self.state,
+            )
+            retry_after_barriers = agent_test.execute(
+                call(
+                    id="call-3",
+                    verbo="abrir",
+                    idempotencia="key-2",
+                    tarefa_id="nova",
+                ),
+                scope="escrever",
+                state_path=self.state,
+            )
+        finally:
+            agent_test.run_suite = original
+        self.assertEqual(first["resultado"]["status"], "fechada_verificada")
+        self.assertEqual(
+            duplicate_call["resultado"]["barrado"], ["chamada_duplicada"]
+        )
+        self.assertEqual(
+            duplicate_task["resultado"]["barrado"], ["tarefa_ja_existe"]
+        )
+        self.assertEqual(retry_after_barriers["resultado"]["status"], "aberta")
+
+    def test_transicao_duplicada_em_tarefa_fechada_barra(self):
+        original = agent_test.run_suite
+        agent_test.run_suite = lambda name: (0, "ok")
+        try:
+            agent_test.execute(
+                call(verbo="ciclo"), scope="escrever", state_path=self.state
+            )
+            for index, verb in enumerate(("conferir", "fechar"), start=2):
+                result = agent_test.execute(
+                    call(
+                        id=f"call-{index}",
+                        verbo=verb,
+                        idempotencia=f"key-{index}",
+                        tarefa_id="ciclo-call-1",
+                    ),
+                    scope="escrever",
+                    state_path=self.state,
+                )
+                self.assertEqual(
+                    result["resultado"]["barrado"], ["tarefa_ja_fechada"]
+                )
+                self.assertEqual(result["exit_code"], 2)
+        finally:
+            agent_test.run_suite = original
+
+    def test_estado_duplicado_ou_estruturalmente_invalido_barra_assinado(self):
+        agent_test.execute(call(), state_path=self.state)
+        key = self.state.with_suffix(".json.key").read_bytes().strip()
+        raw = self.state.read_text(encoding="utf-8")
+        self.state.write_text(
+            raw.replace('"payload":', '"payload": {}, "payload":', 1),
+            encoding="utf-8",
+        )
+        duplicate = agent_test.execute(
+            call(id="call-2", idempotencia="key-2"), state_path=self.state
+        )
+        self.assertEqual(
+            duplicate["resultado"]["barrado"], ["estado_adulterado"]
+        )
+        self.assertEqual(duplicate["exit_code"], 2)
+        self.assertTrue(agent_test.verify_response(duplicate, key))
+
+        payload = {
+            "tarefas": {},
+            "idempotencia": ["key-1", "key-1"],
+            "chamadas": [],
+        }
+        envelope = {
+            "payload": payload,
+            "assinatura": agent_test._sign(payload, key),
+        }
+        self.state.write_text(json.dumps(envelope), encoding="utf-8")
+        invalid = agent_test.execute(
+            call(id="call-3", idempotencia="key-3"), state_path=self.state
+        )
+        self.assertEqual(invalid["resultado"]["barrado"], ["estado_adulterado"])
+        self.assertTrue(agent_test.verify_response(invalid, key))
+
+    def test_apagar_estado_com_chave_de_ambiente_barra_replay(self):
+        with mock.patch.dict(
+            os.environ,
+            {"AUTOEVOLUI_AGENT_TEST_HMAC_KEY": "test-key"},
+        ):
+            first = agent_test.execute(
+                call(verbo="abrir", tarefa_id="task-1"),
+                scope="escrever",
+                state_path=self.state,
+            )
+            self.assertEqual(first["resultado"]["status"], "aberta")
+            self.state.unlink()
+            replay = agent_test.execute(
+                call(id="call-2", verbo="abrir", tarefa_id="task-2"),
+                scope="escrever",
+                state_path=self.state,
+            )
+        self.assertEqual(
+            replay["resultado"]["barrado"], ["estado_ausente_com_chave"]
+        )
+        self.assertEqual(replay["exit_code"], 2)
+        self.assertTrue(
+            agent_test.verify_response(replay, b"test-key")
+        )
+
+    def test_prova_adulterada_em_hash_exit_ou_resultado_falha(self):
+        result = agent_test.execute(call(), state_path=self.state)
+        key = self.state.with_suffix(".json.key").read_bytes().strip()
+        self.assertTrue(agent_test.verify_response(result, key))
+        for field, value in (
+            ("prova_hash", "0" * 32),
+            ("exit_code", 2),
+            ("ator", "outro"),
+            ("idempotencia", "outra"),
+        ):
+            tampered = json.loads(json.dumps(result))
+            tampered[field] = value
+            self.assertFalse(
+                agent_test.verify_response(tampered, key), field
+            )
 
 
 if __name__ == "__main__":

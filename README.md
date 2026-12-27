@@ -30,13 +30,16 @@ code plus a proof hash. This avoids task-id mismatch between separate calls.
 
 State is ephemeral and HMAC-signed. In GitHub Actions it exists only for that
 run. Locally it is stored in `.agent-test-state.json`, with a separate local
-key file `.agent-test-state.json.key` (mode 0600); both are ignored by Git.
-Editing the state, deleting it while the key remains, transferring a task to
-another actor, or closing without an executor-registered `conferir` step
-blocks with a named barrier. Responses carry an HMAC `assinatura` that
-`verify_response()` checks; tampering or a wrong key fails verification.
-Deleting state, key, and every external anchor together is a new environment,
-not proof of continuity.
+key file `.agent-test-state.json.key` (mode 0600) and an initialization
+marker; all are ignored by Git. Editing the state, deleting it while the key
+or marker remains, transferring a task to another actor, duplicating an
+accepted call/task/transition, or closing without an executor-registered
+`conferir` step blocks with a named barrier. Duplicate JSON keys also block:
+the parser never silently keeps the last value. Responses carry `exit_code`,
+a signed `prova_hash`, and an HMAC `assinatura` that `verify_response()`
+checks together; tampering with result, actor, idempotency, exit, proof, or
+signature fails verification. Deleting state, key, marker, and every external
+anchor together is a new environment, not proof of continuity.
 
 ## For an AI model
 
@@ -51,9 +54,12 @@ Rules that matter:
 1. `gate` is an enum: `padrao` or `lei;plataforma;gate_dono`.
 2. `suite` is the string name of a registered suite, never an object and
    never a command.
-3. Every state-changing call needs a new `idempotencia` value.
+3. Every accepted state-changing call needs a new `id` and a new
+   `idempotencia` value. A barred call consumes neither, so it can be
+   corrected and retried.
 4. Do not include shell, command, password, token, secret, cookie, or API key
    fields anywhere in the envelope.
+5. Never duplicate a JSON key. Duplicate keys block with exit code `2`.
 
 ## Run locally
 
@@ -64,8 +70,10 @@ python3 agent_test.py --scope escrever --envelope '{"id":"attack-001","verbo":"c
 ```
 
 The valid cycle returns `fechada_verificada` only when the registered suite
-really exits with code 0. The blocked example returns a named barrier and
-executes nothing.
+really exits with code 0. The blocked example returns a named barrier,
+executes nothing, and exits with code `2`. CLI exit codes mirror the signed
+result: success `0`, suite/verification failure nonzero, barred `2`, and
+pending irreversible approval `3`.
 
 ## GitHub Actions
 
@@ -80,7 +88,7 @@ not adoption.
 
 ## Version
 
-Current test-surface version: **0.2.0**. See [`CHANGELOG.md`](CHANGELOG.md).
+Current test-surface version: **0.2.1**. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

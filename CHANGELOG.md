@@ -2,6 +2,41 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [0.2.1] - 2026-12-27
+
+### Fixed
+
+- Duplicate JSON keys now block as `chave_duplicada_<key>` instead of silently
+  keeping the last value. Previously one envelope could declare
+  `verbo: estado` and then `verbo: publicar`.
+- Duplicate accepted call ids (`chamada_duplicada`), duplicate tasks
+  (`tarefa_ja_existe`), and duplicate transitions on closed tasks
+  (`tarefa_ja_fechada`) block without overwriting state.
+- Semantic barriers no longer consume idempotency. Only accepted executed or
+  pending calls consume their call id and idempotency key, so correcting a
+  barred call and retrying with the same key remains legitimate.
+- CLI exit now mirrors the result: success `0`, suite/verification failure
+  nonzero, barred `2`, and pending irreversible approval `3`. Previously
+  barred and tampered-state calls exited `0`.
+- Signed state is parsed strictly and structurally validated, including
+  duplicate idempotency/call lists and invalid task status/exit combinations.
+  Deleting state while an environment HMAC key remains also blocks replay
+  through a local initialization marker.
+- Proof verification recomputes the signed proof hash and checks actor,
+  idempotency, result, exit code, version, and HMAC signature. State-error
+  responses are signed when the key is available.
+- Load-modify-save is serialized with a state lock so concurrent duplicate
+  calls cannot both win on POSIX systems.
+
+### Proof
+
+- Regression tests cover duplicate JSON keys, duplicate call/task/transition,
+  barred-call retry, CLI exit codes, duplicate/invalid signed state,
+  environment-key state deletion, and proof tampering.
+- External adoption remains 0 until an outside model or client completes a
+  real call. Deleting state, key, marker, and every external anchor together
+  is a new environment, not continuity proof.
+
 ## [0.2.0] - 2026-12-27
 
 ### Added

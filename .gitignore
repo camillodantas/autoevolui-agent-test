@@ -1,5 +1,5 @@
 .agent-test-state.json
+.agent-test-state.json.*
 __pycache__/
 *.pyc
-.agent-test-state.json.key
 *.key
