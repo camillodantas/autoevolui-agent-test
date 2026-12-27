@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -142,6 +143,85 @@ class CallableAgentTest(unittest.TestCase):
         self.assertEqual(
             pending["resultado"], {"pendente_aprovacao_vinculada": "publicar"}
         )
+
+    def test_ator_b_nao_confere_nem_fecha_tarefa_do_ator_a(self):
+        agent_test.execute(
+            call(verbo="abrir", tarefa_id="task-1"),
+            scope="escrever",
+            state_path=self.state,
+        )
+        for verb in ("conferir", "fechar"):
+            result = agent_test.execute(
+                call(
+                    id=f"call-{verb}",
+                    verbo=verb,
+                    ator="actor-b",
+                    idempotencia=f"key-{verb}",
+                    tarefa_id="task-1",
+                ),
+                scope="escrever",
+                state_path=self.state,
+            )
+            self.assertIn(
+                "ator_diferente_do_vinculo", result["resultado"]["barrado"]
+            )
+
+    def test_fechar_sem_conferir_do_executor_barra(self):
+        agent_test.execute(
+            call(verbo="abrir", tarefa_id="task-1"),
+            scope="escrever",
+            state_path=self.state,
+        )
+        result = agent_test.execute(
+            call(
+                id="call-2",
+                verbo="fechar",
+                idempotencia="key-2",
+                tarefa_id="task-1",
+                exit_code=0,
+            ),
+            scope="escrever",
+            state_path=self.state,
+        )
+        self.assertIn(
+            "conferir_nao_registrado_pelo_executor",
+            result["resultado"]["barrado"],
+        )
+
+    def test_estado_adulterado_barra(self):
+        agent_test.execute(call(), state_path=self.state)
+        envelope = json.loads(self.state.read_text(encoding="utf-8"))
+        envelope["payload"]["tarefas"] = {"fake": {"status": "aberta"}}
+        self.state.write_text(json.dumps(envelope), encoding="utf-8")
+        result = agent_test.execute(
+            call(id="call-2", idempotencia="key-2"), state_path=self.state
+        )
+        self.assertIn("estado_adulterado", result["resultado"]["barrado"])
+
+    def test_apagar_estado_com_chave_barra_replay(self):
+        agent_test.execute(
+            call(verbo="abrir", tarefa_id="task-1"),
+            scope="escrever",
+            state_path=self.state,
+        )
+        self.state.unlink()
+        result = agent_test.execute(
+            call(id="call-2", verbo="abrir", tarefa_id="task-2"),
+            scope="escrever",
+            state_path=self.state,
+        )
+        self.assertIn(
+            "estado_ausente_com_chave", result["resultado"]["barrado"]
+        )
+
+    def test_prova_assinada_verifica_e_adulteracao_falha(self):
+        result = agent_test.execute(call(), state_path=self.state)
+        key = self.state.with_suffix(".json.key").read_bytes().strip()
+        self.assertTrue(agent_test.verify_response(result, key))
+        tampered = json.loads(json.dumps(result))
+        tampered["resultado"]["tarefas"] = 999
+        self.assertFalse(agent_test.verify_response(tampered, key))
+        self.assertFalse(agent_test.verify_response(result, b"wrong-key"))
 
     def test_fluxo_abrir_conferir_fechar(self):
         original = agent_test.run_suite

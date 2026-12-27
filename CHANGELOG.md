@@ -2,6 +2,31 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [0.2.0] - 2026-12-27
+
+### Added
+
+- HMAC-signed state with a separate local key file (0600, ignored by Git) or
+  `AUTOEVOLUI_AGENT_TEST_HMAC_KEY`. Edited state blocks as
+  `estado_adulterado`; deleting state while the key remains blocks as
+  `estado_ausente_com_chave`.
+- Actor-to-task binding: another actor cannot `conferir` or `fechar` the task
+  (`ator_diferente_do_vinculo`).
+- Closing requires a `conferir` step registered by the executor; a manually
+  supplied `exit_code: 0` blocks as
+  `conferir_nao_registrado_pelo_executor`.
+- Signed responses (`assinatura`) with `verify_response()`; tampering or a
+  wrong key fails verification.
+- Persistent idempotency now lives inside the signed state.
+
+### Proof
+
+- Regression tests cover actor transfer, manual exit, tampered state,
+  deleted state with key present, signed proof, and wrong-key failure.
+- External adoption remains 0 until an outside model or client completes a
+  real call. Deleting state, key, and every external anchor together is a new
+  environment, not continuity proof.
+
 ## [0.1.1] - 2026-12-27
 
 ### Fixed

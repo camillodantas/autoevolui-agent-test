@@ -28,8 +28,15 @@ code plus a proof hash. This avoids task-id mismatch between separate calls.
 - Reading this repository does not by itself execute anything. A model needs
   a connected tool, a local checkout, or an authorized GitHub Actions run.
 
-State is ephemeral. In GitHub Actions it exists only for that run. Locally it
-is stored in `.agent-test-state.json`, which is ignored by Git.
+State is ephemeral and HMAC-signed. In GitHub Actions it exists only for that
+run. Locally it is stored in `.agent-test-state.json`, with a separate local
+key file `.agent-test-state.json.key` (mode 0600); both are ignored by Git.
+Editing the state, deleting it while the key remains, transferring a task to
+another actor, or closing without an executor-registered `conferir` step
+blocks with a named barrier. Responses carry an HMAC `assinatura` that
+`verify_response()` checks; tampering or a wrong key fails verification.
+Deleting state, key, and every external anchor together is a new environment,
+not proof of continuity.
 
 ## For an AI model
 
@@ -73,7 +80,7 @@ not adoption.
 
 ## Version
 
-Current test-surface version: **0.1.1**. See [`CHANGELOG.md`](CHANGELOG.md).
+Current test-surface version: **0.2.0**. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

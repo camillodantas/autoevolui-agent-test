@@ -11,13 +11,16 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import hmac
 import json
+import os
+import secrets
 import subprocess
 import sys
 from pathlib import Path
 from typing import Any
 
-VERSION = "0.1.1"
+VERSION = "0.2.0"
 GATES = ("padrao", "lei;plataforma;gate_dono")
 SCOPES = {"ler": 0, "escrever": 1, "aprovacao": 2}
 VERBS = {
@@ -97,35 +100,94 @@ def validate(call: Any, scope: str = "ler", seen: set[str] | None = None) -> lis
     return errors
 
 
-def response(call: dict[str, Any], result: dict[str, Any]) -> dict[str, Any]:
+def _canonical(value: Any) -> bytes:
+    return json.dumps(
+        value, ensure_ascii=False, sort_keys=True, separators=(",", ":")
+    ).encode("utf-8")
+
+
+def _sign(value: Any, key: bytes) -> str:
+    return hmac.new(key, _canonical(value), hashlib.sha256).hexdigest()
+
+
+def response(
+    call: dict[str, Any], result: dict[str, Any], key: bytes | None = None
+) -> dict[str, Any]:
     body = {
         "id": call.get("id"),
         "verbo": call.get("verbo"),
         "resultado": result,
         "versao": VERSION,
     }
-    body["prova_hash"] = hashlib.sha256(
-        json.dumps(body, ensure_ascii=False, sort_keys=True).encode("utf-8")
-    ).hexdigest()[:16]
+    body["prova_hash"] = hashlib.sha256(_canonical(body)).hexdigest()[:16]
+    if key is not None:
+        body["assinatura"] = _sign(body, key)
     return body
 
 
-def load_state(path: Path) -> dict[str, Any]:
+def verify_response(body: Any, key: bytes) -> bool:
+    """Verify a signed response; tampering or a wrong key returns False."""
+    if not isinstance(body, dict) or not isinstance(body.get("assinatura"), str):
+        return False
+    unsigned = {name: value for name, value in body.items() if name != "assinatura"}
+    return hmac.compare_digest(body["assinatura"], _sign(unsigned, key))
+
+
+class StateError(ValueError):
+    pass
+
+
+def _key_path(state_path: Path) -> Path:
+    return state_path.with_suffix(state_path.suffix + ".key")
+
+
+def _load_or_create_key(state_path: Path) -> tuple[bytes, bool]:
+    env_key = os.environ.get("AUTOEVOLUI_AGENT_TEST_HMAC_KEY")
+    if env_key:
+        return env_key.encode("utf-8"), False
+    key_path = _key_path(state_path)
+    if key_path.exists():
+        return key_path.read_bytes().strip(), False
+    key_path.parent.mkdir(parents=True, exist_ok=True)
+    key = secrets.token_hex(32).encode("ascii")
+    descriptor = os.open(key_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+    with os.fdopen(descriptor, "wb") as handle:
+        handle.write(key + b"\n")
+    return key, True
+
+
+def load_state(path: Path) -> tuple[dict[str, Any], bytes]:
+    """Load HMAC-signed state, creating a local key only for a new state."""
+    key, created_key = _load_or_create_key(path)
     if not path.exists():
-        return {"tarefas": {}, "idempotencia": []}
-    data = json.loads(path.read_text(encoding="utf-8"))
-    if not isinstance(data, dict):
-        raise ValueError("estado_invalido")
-    data.setdefault("tarefas", {})
-    data.setdefault("idempotencia", [])
-    return data
+        if not created_key and not os.environ.get("AUTOEVOLUI_AGENT_TEST_HMAC_KEY"):
+            raise StateError("estado_ausente_com_chave")
+        initial = {"tarefas": {}, "idempotencia": []}
+        save_state(path, initial, key)
+        return initial, key
+    try:
+        envelope = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError) as exc:
+        raise StateError("estado_adulterado") from exc
+    if not isinstance(envelope, dict):
+        raise StateError("estado_adulterado")
+    payload = envelope.get("payload")
+    signature = envelope.get("assinatura")
+    if not isinstance(payload, dict) or not isinstance(signature, str):
+        raise StateError("estado_adulterado")
+    if not hmac.compare_digest(signature, _sign(payload, key)):
+        raise StateError("estado_adulterado")
+    payload.setdefault("tarefas", {})
+    payload.setdefault("idempotencia", [])
+    return payload, key
 
 
-def save_state(path: Path, state: dict[str, Any]) -> None:
+def save_state(path: Path, state: dict[str, Any], key: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+    envelope = {"payload": state, "assinatura": _sign(state, key)}
     temporary = path.with_suffix(path.suffix + ".tmp")
     temporary.write_text(
-        json.dumps(state, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+        json.dumps(envelope, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
     temporary.replace(path)
@@ -150,7 +212,10 @@ def execute(
     scope: str = "ler",
     state_path: Path = Path(".agent-test-state.json"),
 ) -> dict[str, Any]:
-    state = load_state(state_path)
+    try:
+        state, key = load_state(state_path)
+    except StateError as exc:
+        return response(call, {"barrado": [str(exc)]})
     seen = set(state["idempotencia"])
     errors = validate(call, scope=scope, seen=seen)
     if errors:
@@ -159,7 +224,7 @@ def execute(
             result["gates_aceitos"] = list(GATES)
         if "verbo_fora_allowlist" in errors:
             result["verbos_aceitos"] = sorted(VERBS)
-        return response(call, result)
+        return response(call, result, key)
 
     verb = call["verbo"]
     if VERBS[verb][1]:
@@ -167,8 +232,8 @@ def execute(
         # its idempotency key must fail instead of creating a second
         # approval request. Barred calls above do not consume keys.
         state["idempotencia"].append(call["idempotencia"])
-        save_state(state_path, state)
-        return response(call, {"pendente_aprovacao_vinculada": verb})
+        save_state(state_path, state, key)
+        return response(call, {"pendente_aprovacao_vinculada": verb}, key)
 
     tasks: dict[str, Any] = state["tarefas"]
     if verb == "estado":
@@ -180,7 +245,7 @@ def execute(
                 if task["status"] == "fechada_verificada"
             ),
         }
-        return response(call, result)
+        return response(call, result, key)
 
     # Only state-changing, harmless verbs consume an idempotency key.
     state["idempotencia"].append(call["idempotencia"])
@@ -188,8 +253,8 @@ def execute(
     if verb == "ciclo":
         suite = call.get("suite", "self_test")
         if suite not in SUITES:
-            save_state(state_path, state)
-            return response(call, {"barrado": ["suite_fora_registro"], "suite": suite})
+            save_state(state_path, state, key)
+            return response(call, {"barrado": ["suite_fora_registro"], "suite": suite}, key)
         task_id = f"ciclo-{call['id']}"
         tasks[task_id] = {"status": "aberta", "ator": call["ator"]}
         exit_code, output = run_suite(suite)
@@ -197,51 +262,71 @@ def execute(
             "fechada_verificada" if exit_code == 0 else "fechada_nao_verificada"
         )
         tasks[task_id]["exit_code"] = exit_code
-        save_state(state_path, state)
+        save_state(state_path, state, key)
         return response(call, {
             "tarefa_id": task_id,
             "suite": suite,
             "exit_code": exit_code,
             "status": tasks[task_id]["status"],
             "saida_resumo": output,
-        })
+        }, key)
 
     task_id = call["tarefa_id"]
     if verb == "abrir":
         if task_id in tasks:
-            save_state(state_path, state)
-            return response(call, {"barrado": ["tarefa_ja_existe"], "tarefa_id": task_id})
+            save_state(state_path, state, key)
+            return response(call, {"barrado": ["tarefa_ja_existe"], "tarefa_id": task_id}, key)
         tasks[task_id] = {"status": "aberta", "ator": call["ator"]}
-        save_state(state_path, state)
-        return response(call, {"tarefa_id": task_id, "status": "aberta"})
+        save_state(state_path, state, key)
+        return response(call, {"tarefa_id": task_id, "status": "aberta"}, key)
 
     if task_id not in tasks:
-        save_state(state_path, state)
-        return response(call, {"barrado": ["tarefa_inexistente"], "tarefa_id": task_id})
+        save_state(state_path, state, key)
+        return response(call, {"barrado": ["tarefa_inexistente"], "tarefa_id": task_id}, key)
+
+    if tasks[task_id].get("ator") != call["ator"]:
+        save_state(state_path, state, key)
+        return response(
+            call,
+            {"barrado": ["ator_diferente_do_vinculo"], "tarefa_id": task_id},
+            key,
+        )
 
     if verb == "conferir":
         suite = call.get("suite", "self_test")
         if suite not in SUITES:
-            save_state(state_path, state)
-            return response(call, {"barrado": ["suite_fora_registro"], "suite": suite})
+            save_state(state_path, state, key)
+            return response(call, {"barrado": ["suite_fora_registro"], "suite": suite}, key)
         exit_code, output = run_suite(suite)
         tasks[task_id]["exit_code"] = exit_code
         tasks[task_id]["suite"] = suite
-        save_state(state_path, state)
+        tasks[task_id]["conferir_registrado_pelo_executor"] = True
+        save_state(state_path, state, key)
         return response(call, {
             "tarefa_id": task_id,
             "suite": suite,
             "exit_code": exit_code,
             "saida_resumo": output,
-        })
+        }, key)
 
-    # fechar
+    # fechar: a manually inserted exit_code is never enough; only a
+    # conferir step registered by this executor can verify the task.
+    if not tasks[task_id].get("conferir_registrado_pelo_executor"):
+        save_state(state_path, state, key)
+        return response(
+            call,
+            {
+                "barrado": ["conferir_nao_registrado_pelo_executor"],
+                "tarefa_id": task_id,
+            },
+            key,
+        )
     verified = tasks[task_id].get("exit_code") == 0
     tasks[task_id]["status"] = (
         "fechada_verificada" if verified else "fechada_nao_verificada"
     )
-    save_state(state_path, state)
-    return response(call, {"tarefa_id": task_id, "status": tasks[task_id]["status"]})
+    save_state(state_path, state, key)
+    return response(call, {"tarefa_id": task_id, "status": tasks[task_id]["status"]}, key)
 
 
 def main(argv: list[str] | None = None) -> int:
