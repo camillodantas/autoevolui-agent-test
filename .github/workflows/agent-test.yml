@@ -1,0 +1,41 @@
+name: Agent test
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      envelope:
+        description: "One JSON envelope matching schema.json"
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+
+      - name: Run unit tests
+        run: python3 -m unittest -v test_agent_test.py
+
+      - name: Run valid cycle smoke test
+        if: github.event_name != 'workflow_dispatch'
+        env:
+          ENVELOPE: '{"id":"ci-001","verbo":"ciclo","ator":"github-actions","idempotencia":"ci-unique-001","gate":"padrao","suite":"self_test"}'
+        run: |
+          printf '%s' "$ENVELOPE" > "$RUNNER_TEMP/envelope.json"
+          python3 agent_test.py --scope escrever --state "$RUNNER_TEMP/agent-test-state.json" --envelope-file "$RUNNER_TEMP/envelope.json"
+
+      - name: Run supplied envelope
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          ENVELOPE: ${{ inputs.envelope }}
+        run: |
+          printf '%s' "$ENVELOPE" > "$RUNNER_TEMP/envelope.json"
+          python3 agent_test.py --scope escrever --state "$RUNNER_TEMP/agent-test-state.json" --envelope-file "$RUNNER_TEMP/envelope.json"
