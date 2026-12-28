@@ -5,6 +5,8 @@ deterministic agent surface.
 
 By **Camillo Dantas**, creator of AUTOEVOLUI.
 
+Current model snapshot: [`CURRENT_MODEL.md`](CURRENT_MODEL.md) · [`current_model.json`](current_model.json) · GPT access: [`GPT_ACCESS.md`](GPT_ACCESS.md).
+
 ## What this is
 
 - A generic JSON envelope contract: [`schema.json`](schema.json)
@@ -88,7 +90,7 @@ not adoption.
 
 ## Version
 
-Current test-surface version: **0.2.2**. See [`CHANGELOG.md`](CHANGELOG.md).
+Current test-surface version: **0.3.0**. See [`CHANGELOG.md`](CHANGELOG.md).
 
 ## License
 

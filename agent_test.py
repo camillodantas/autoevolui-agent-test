@@ -6,7 +6,7 @@ small, generic envelope contract and executes only harmless verbs against
 ephemeral local state. It has no personal memory, no network access, no
 shell command input, and no irreversible action.
 
-Version 0.2.2 closes the forbidden-variant/schema/proof gaps and 0.2.1 closed the duplicate/exit/state/proof gaps found by external
+Version 0.3.0 closes the forbidden-variant/schema/proof gaps and 0.2.1 closed the duplicate/exit/state/proof gaps found by external
 adversarial testing: duplicate JSON keys and duplicate accepted call/task
 ids block without consuming idempotency, semantic barriers do not consume
 idempotency, the CLI exit code mirrors the signed result, signed state is
@@ -36,7 +36,7 @@ try:
 except ImportError:  # pragma: no cover - non-POSIX fallback
     fcntl = None  # type: ignore[assignment]
 
-VERSION = "0.2.2"
+VERSION = "0.3.0"
 GATES = ("padrao", "lei;plataforma;gate_dono")
 SCOPES = {"ler": 0, "escrever": 1, "aprovacao": 2}
 VERBS = {

@@ -34,7 +34,7 @@ class CallableAgentTest(unittest.TestCase):
         result = agent_test.execute(call(), state_path=self.state)
         self.assertEqual(result["resultado"]["tarefas"], 0)
         self.assertEqual(result["exit_code"], 0)
-        self.assertEqual(result["versao"], "0.2.2")
+        self.assertEqual(result["versao"], "0.3.0")
         self.assertEqual(len(result["prova_hash"]), 64)
 
     def test_escrita_sem_escopo_barra(self):
@@ -190,7 +190,7 @@ class CallableAgentTest(unittest.TestCase):
             scope="escrever",
             state_path=self.state,
         )
-        # v0.2.2: exit_code injetado barra ja no schema fechado;
+        # v0.3.0: exit_code injetado barra ja no schema fechado;
         # sem injecao, fechar sem conferir segue barrando.
         self.assertIn(
             "campo_fora_schema_exitcode",

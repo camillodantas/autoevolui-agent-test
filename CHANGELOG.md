@@ -2,6 +2,24 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [0.3.0] - 2026-12-27
+
+### Added
+
+- Public current-model snapshot (`CURRENT_MODEL.md` and
+  `current_model.json`): SUPREMACIA, DOMINANCE, TRANSCENDENCE, BEYOND
+  LIMITS v1+v2, Phase 2-7 results, master-state summary and gates in
+  self-analysis, with honest limits.
+- `GPT_ACCESS.md` with the public link, reading order and audit prompt.
+
+### Boundary
+
+- No patentable mechanism detail, private machine code, commercial bubble,
+  client data, personal memory, credential or secret was added. Patent
+  filing still comes before mechanism disclosure.
+- External adoption remains 0 and received remains R$ 0 until verified
+  outside use and cash say otherwise.
+
 ## [0.2.2] - 2026-12-27
 
 - Forbidden-field variants block by canonical name at any depth:
