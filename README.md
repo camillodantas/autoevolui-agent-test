@@ -5,7 +5,7 @@ deterministic agent surface.
 
 By **Camillo Dantas**, creator of AUTOEVOLUI.
 
-Current model snapshot: [`CURRENT_MODEL.md`](CURRENT_MODEL.md) · [`current_model.json`](current_model.json) · GPT access: [`GPT_ACCESS.md`](GPT_ACCESS.md).
+Current model snapshot (v0.4.0, 2026-12-28, docs/metadata only): [`CURRENT_MODEL.md`](CURRENT_MODEL.md) · [`current_model.json`](current_model.json) · GPT access: [`GPT_ACCESS.md`](GPT_ACCESS.md).
 
 ## What this is
 
