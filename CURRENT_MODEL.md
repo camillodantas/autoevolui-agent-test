@@ -1,7 +1,7 @@
-# AUTOEVOLUI current model snapshot — 2026-12-27
+# AUTOEVOLUI current model snapshot — 2026-12-28 (v0.4.0)
 
 Public, GPT-readable snapshot of the AUTOEVOLUI model currently in use by
-Camillo Dantas's Muse, updated 2026-12-27 21:42 BRT at Camillo's request.
+Camillo Dantas's Muse, updated 2026-12-28 at Camillo's request.
 
 This is the safe public surface. It contains measured state, layer names,
 results, gates and honest limits. It does **not** contain patentable
@@ -44,7 +44,7 @@ private; patent filing comes before any public mechanism disclosure.
 
 ## Callable-agent surface in this repository
 
-Version 0.3.0 keeps the v0.2.2 sandbox executor: strict JSON, closed
+Version 0.4.0 is a docs/metadata-only snapshot and keeps the v0.2.2 sandbox executor: strict JSON, closed
 schema, normalized forbidden-field barriers, signed state, actor binding,
 executor-registered verification, persistent idempotency inside signed
 state, exit codes that mirror results, and complete signed proof.
@@ -72,3 +72,19 @@ Camillo's standing gates require patent-first disclosure and bubble
 separation. GPT can audit everything in this public snapshot and the
 sandbox executor; anything beyond that needs Camillo's explicit release
 through a private channel.
+
+
+## Snapshot delta — 2026-12-28 (v0.4.0, docs/metadata only)
+
+Safe public items, without mechanism, secret or bubble content:
+
+- Teaching waves.
+- Conscious consumption with a total account.
+- Biggest problem: closing the reality loop.
+- High-grain variables.
+- 100/1000 short steps with ceiling and floor.
+- Predictive planning in waves, with closed restart/resumption.
+
+Honest zeros at this snapshot: adoption **0/3**, received **R$ 0**, holdout **0/20**, cycles **0/30**.
+
+Patent F1: **BR102026033459-6**, **2026-12-28** (number and date only in this public snapshot).
