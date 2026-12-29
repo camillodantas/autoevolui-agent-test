@@ -1,7 +1,11 @@
-# AUTOEVOLUI current model snapshot — 2026-12-28 (v0.4.0)
+# AUTOEVOLUI current model snapshot — 2026-12-29 (v0.4.1)
 
 Public, GPT-readable snapshot of the AUTOEVOLUI model currently in use by
-Camillo Dantas's Muse, updated 2026-12-28 at Camillo's request.
+Camillo Dantas's Muse, updated 2026-12-29 at Camillo's request.
+
+## 2026-12-29 public evolution entry
+
+AUTOEVOLUI is evolving in public. The containment result remains +7.8%, inconclusive against the +10% criterion; nothing was promoted. External adoption remains 0/3 and the amount received remains R$0. No mechanism or patent detail is disclosed.
 
 This is the safe public surface. It contains measured state, layer names,
 results, gates and honest limits. It does **not** contain patentable

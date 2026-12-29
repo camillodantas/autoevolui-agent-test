@@ -2,6 +2,14 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [0.4.1] - 2026-12-29
+
+Docs-only public evolution entry; no new code or tests. No mechanism or patent detail is disclosed.
+
+- AUTOEVOLUI is evolving in public.
+- Containment remains +7.8%, inconclusive against the +10% criterion; nothing was promoted.
+- External adoption remains 0/3 and the amount received remains R$0.
+
 ## [0.4.0] - 2026-12-28
 
 Docs/metadata-only safe snapshot; no new code or tests. No mechanism, secret or bubble content.

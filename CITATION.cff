@@ -1,8 +1,8 @@
 cff-version: 1.2.0
 message: "If you use this test sandbox, please cite it as below."
 title: "AUTOEVOLUI Agent Test"
-version: 0.4.0
-date-released: 2026-12-28
+version: 0.4.1
+date-released: 2026-12-29
 authors:
   - family-names: "Dantas"
     given-names: "Camillo"

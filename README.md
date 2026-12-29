@@ -5,7 +5,9 @@ deterministic agent surface.
 
 By **Camillo Dantas**, creator of AUTOEVOLUI.
 
-Current model snapshot (v0.4.0, 2026-12-28, docs/metadata only): [`CURRENT_MODEL.md`](CURRENT_MODEL.md) · [`current_model.json`](current_model.json) · GPT access: [`GPT_ACCESS.md`](GPT_ACCESS.md).
+Current model snapshot (v0.4.1, 2026-12-29, docs/metadata only): [`CURRENT_MODEL.md`](CURRENT_MODEL.md) · [`current_model.json`](current_model.json) · GPT access: [`GPT_ACCESS.md`](GPT_ACCESS.md).
+
+**2026-12-29 public evolution entry:** AUTOEVOLUI is evolving in public. Containment remains +7.8%, inconclusive against the +10% criterion; nothing was promoted. External adoption remains 0/3 and the amount received remains R$0. No mechanism or patent detail is disclosed.
 
 ## What this is
 

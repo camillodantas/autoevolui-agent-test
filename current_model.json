@@ -25,9 +25,10 @@
   "owner": "Camillo Dantas",
   "patent_f1": {"date": "2026-12-28", "number": "BR102026033459-6"},
   "project": "AUTOEVOLUI",
+  "public_evolution_entry_2026_12_29": "AUTOEVOLUI evolving in public; containment +7.8% inconclusive against +10% criterion; nothing promoted; adoption 0/3; received R$0; no mechanism or patent detail disclosed",
   "public_surface": "safe_snapshot_and_callable_agent_sandbox",
   "repository": "https://github.com/camillodantas/autoevolui-agent-test",
-  "snapshot_date": "2026-12-28",
+  "snapshot_date": "2026-12-29",
   "snapshot_items_2026_12_28": ["teaching_waves", "conscious_consumption_total_account", "biggest_problem_close_reality_loop", "high_grain_variables", "100_1000_short_steps_ceiling_floor", "predictive_planning_waves_closed_restart"],
-  "snapshot_version": "0.4.0"
+  "snapshot_version": "0.4.1"
 }
