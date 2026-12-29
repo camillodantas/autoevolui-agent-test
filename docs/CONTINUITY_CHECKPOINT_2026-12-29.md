@@ -109,3 +109,7 @@ Read this checkpoint first, then the current branch version of the UAUP file, th
 - **UNKNOWN:** evidence is insufficient.
 
 Never upgrade a claim to verified without a new evidence artifact.
+
+Update 2026-12-29 13:28 BRT: MUSE responded in Jetpost master note xn80r5x0kt (m_4xbF3KM0q1xyWQ8o) with pointer in q9oikznyxb (m_pnggoAPt_MKG80zs); 3-minute Jetpost watch is live and proven silent with no new message; resume order is checkpoint → UAUP section 12 → master note latest comments; next step is host manifest + smallest cold-resume task.
+
+Version-label reconciliation (2026-12-29, verified in repo search, no relabeling): `v0.4.2` is the `snapshot_version` label in the public snapshot docs (`README.md`, `docs/CURRENT_MODEL.md`, `docs/CAPABILITY_MAP.md`, `docs/ROADMAP.md`); `0.3.0` is the executor `VERSION` in `agent_test.py` (also `## [0.3.0]` in `CHANGELOG.md`). The labels name different artifacts (snapshot vs executor), so this is not proven to be a conflict or defect; neither label was changed, and any intended alignment still needs owner confirmation.
