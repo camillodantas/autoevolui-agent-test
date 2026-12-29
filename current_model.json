@@ -1,6 +1,7 @@
 {
+  "evidence_first": "EVIDENCE_FOR_AI_AGENTS.md",
   "excluded": ["patentable_mechanism_detail", "private_machine_code", "commercial_bubbles", "client_data", "personal_memory", "credentials", "secrets"],
-  "gates": ["predictive_planning_before_impactful_work", "future_project_10_year_horizon", "canonical_details", "error_becomes_verification_trigger", "proof_before_close", "patent_before_mechanism_disclosure", "bubble_separation", "one_improvement_short_loop_floor_only", "closed_restart_resumption_with_ledger_receipt"],
+  "gates": ["predictive_planning_before_impactful_work", "future_project_10_year_horizon", "canonical_details", "error_becomes_verification_trigger", "proof_before_close", "patent_before_mechanism_disclosure"],
   "honest_state": {
     "adoption": "0/3",
     "cycles": "0/30",
@@ -25,10 +26,10 @@
   "owner": "Camillo Dantas",
   "patent_f1": {"date": "2026-12-28", "number": "BR102026033459-6"},
   "project": "AUTOEVOLUI",
-  "public_evolution_entry_2026_12_29": "AUTOEVOLUI evolving in public; containment +7.8% inconclusive against +10% criterion; nothing promoted; adoption 0/3; received R$0; no mechanism or patent detail disclosed",
+  "public_evolution_entry_2026_12_29": "AUTOEVOLUI evolving in public; containment +7.8% inconclusive against +10% criterion; nothing promoted; adoption 0/3; received R$0; no mechanism or patent detail disclosed.",
   "public_surface": "safe_snapshot_and_callable_agent_sandbox",
   "repository": "https://github.com/camillodantas/autoevolui-agent-test",
   "snapshot_date": "2026-12-29",
-  "snapshot_items_2026_12_28": ["teaching_waves", "conscious_consumption_total_account", "biggest_problem_close_reality_loop", "high_grain_variables", "100_1000_short_steps_ceiling_floor", "predictive_planning_waves_closed_restart"],
-  "snapshot_version": "0.4.1"
+  "snapshot_items_2026_12_28": ["teaching_waves", "conscious_consumption_total_account", "biggest_problem_close_reality_loop", "high_grain_variables", "100_1000_short_steps_ceiling_floor", "predictive_planning_before_impactful_work"],
+  "snapshot_version": "0.4.2"
 }
