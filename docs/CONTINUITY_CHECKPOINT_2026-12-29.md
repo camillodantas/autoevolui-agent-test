@@ -24,7 +24,7 @@ Learn the AUTOEVOLUI interface progressively, document each verified step, ident
 - A dedicated documentation branch was created: **EXECUTED**.
 - UAUP v0.1 draft was created, fetched back, and checked: **EXECUTED / READ-BACK VERIFIED**.
 - Draft PR #1 was opened; it remains a draft and is not merged: **EXECUTED**.
-- The protocol now includes context-pressure, incident-triage, checkpoint, and recovery rules: **WRITTEN**; read-back of the latest appended section is still pending at the time this checkpoint was authored.
+- The protocol now includes context-pressure, incident-triage, checkpoint, and recovery rules: **WRITTEN / READ-BACK VERIFIED** (file fetched; Section 12 and Recovery Procedure present).
 - Jetpost review request was sent to Camillo's MUSE; Jetpost returned `outcome: waiting`. MUSE is not automatically woken by this action: **EXECUTED / WAITING**.
 - No executor tests were run by ChatGPT in this host session: **NOT RUN**.
 - No code, executor, schema, workflow, private engine, or production behavior was changed.
@@ -59,14 +59,18 @@ No logs or direct evidence currently establish which cause occurred. Do not clai
 - For a suspected incident, triage context, policy, tool, orchestration, and reasoning separately.
 - Do not call a manual summary automatic persistence or wake/resume.
 
-## 6. Next actions — in order
+## 6. Completed actions and next actions
 
-1. Fetch the updated UAUP file from the working branch and verify the new continuity/recovery section.
-2. Create this checkpoint file on the same documentation branch and fetch it back.
-3. Update the PR description or add a PR comment noting the continuity section and incident classification.
-4. Ask MUSE to review the protocol and supply the exact adapter/API and prior session evidence, without requesting broad research.
-5. Wait for MUSE's response; do not repeatedly poll or fan out.
-6. Only after review, select one next small improvement (likely a machine-readable host capability profile).
+Completed:
+1. Added the continuity/incident/recovery section to UAUP and fetched it back; key headings verified.
+2. Created this checkpoint and fetched it back; key fields verified.
+3. Added a review comment to PR #1.
+4. Sent a concise review request to MUSE through Jetpost; response status is `waiting`, not awakened.
+
+Next, in order:
+1. Wait for MUSE's review; do not repeatedly poll or fan out.
+2. Review any concrete adapter/API details or prior-session logs MUSE provides.
+3. Select only one next small improvement (likely a machine-readable host capability profile) after review.
 
 ## 7. Resume instructions for a future agent/session
 
