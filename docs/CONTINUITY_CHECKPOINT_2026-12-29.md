@@ -69,13 +69,20 @@ No logs or direct evidence currently establish which cause occurred. Do not clai
 - Scope limitation: this proves the public sandbox executor test path only. It does not prove MUSE's private runtime, end-to-end AUTOEVOLUI self-evolution, cross-run persistence/cold-resume, external adoption, independent model gains, or revenue. The runner's state file was ephemeral.
 - Observed version note for later reconciliation: public snapshot docs say v0.4.2; executor output/source says 0.3.0. This may be separate versioning; no conclusion of defect.
 
-## 7. Additional strategic work completed
+## 7. Strategic clarification from creator
+
+- Creator explicitly confirmed the constitutional product boundary: foundational AI operational self-evolution is free/non-commercial; the commercial business monetizes value-added enterprise services and infrastructure around it, not permission for an AI to evolve.
+- Creator's decades of research and need for substantial personal financial return are legitimate business objectives. Commercial plan must explicitly include founder compensation/wealth creation, alongside operations, R&D, safety, reserves, and public-good funding; do not assume unpaid founder labor or reinvestment of all profits.
+- Updated `docs/AUTOEVOLUI_DUAL_MISSION_COMMERCIAL_STRATEGY_v0.1.md` accordingly (v0.2 content, filename retained for continuity), fetched it back, and verified the free-core, paid-value-added, and founder-economics sections.
+- Next step: MUSE should critique and operationalize this boundary; do not implement monetization that paywalls foundational self-evolution.
+
+## 8. Additional strategic work completed
 
 - Created `docs/AUTOEVOLUI_DUAL_MISSION_COMMERCIAL_STRATEGY_v0.1.md` on the same branch. It separates the commercial and public-benefit missions; covers anti-gatekeeper interoperability, safety gates, open/paid/restricted boundaries, enterprise platform, governed knowledge bubbles, training, API/SDK/adapters, assurance, future vetted marketplace, founder economics, and staged validation.
 - Strategy brief fetched back from GitHub; key sections (dual mission, knowledge bubbles, founder economics) verified. It is a working hypothesis document, not an approved business plan or market forecast.
 - Added a PR #1 comment and sent MUSE a review request through Jetpost. Jetpost status: `waiting`; MUSE has not yet responded in this session.
 
-## 8. Completed actions and next actions
+## 9. Completed actions and next actions
 
 Completed:
 1. Added the continuity/incident/recovery section to UAUP and fetched it back; key headings verified.
@@ -88,11 +95,11 @@ Next, in order:
 2. Require exact commit/run IDs, inputs, outputs, exit codes, proof hashes, and rollback; mark anything unavailable as NOT RUN.
 3. Only after that test is specified, perform one bounded experiment; do not start parallel product builds.
 
-## 9. Resume instructions for a future agent/session
+## 10. Resume instructions for a future agent/session
 
 Read this checkpoint first, then the current branch version of the UAUP file, then the latest PR/Jetpost updates. Verify the branch head and file hashes. Do not repeat initial repository discovery unless the refs are missing or invalid. Continue at the first incomplete next action above.
 
-## 10. Evidence labels
+## 11. Evidence labels
 
 - **OBSERVED:** visible in a source/tool result.
 - **EXECUTED:** operation actually completed.
