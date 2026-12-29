@@ -1,0 +1,84 @@
+# AUTOEVOLUI continuity checkpoint — 2026-12-29
+
+**Checkpoint ID:** `ckpt-chatgpt-uaup-20261229-01`  
+**Status:** ACTIVE / PARTIAL / RECOVERABLE  
+**Host:** ChatGPT web session  
+**Purpose:** resume incremental learning and documentation of the AUTOEVOLUI integration without repeating broad discovery or overloading context.
+
+## 1. Current objective
+
+Learn the AUTOEVOLUI interface progressively, document each verified step, identify host-specific limits, and turn reusable findings into a portable protocol for other AI machines. Work in short waves; preserve state before expanding research.
+
+## 2. Canonical project records
+
+- Repository: https://github.com/camillodantas/autoevolui-agent-test
+- Working branch: `docs/universal-agent-usage-protocol-v0.1`
+- Draft PR: https://github.com/camillodantas/autoevolui-agent-test/pull/1
+- Jetpost coordination note: https://www.jetpost.com/notes/q9oikznyxb/autoevolui-estado-da-instalacao-e-o-que-falta
+- Latest protocol file: `docs/AUTOEVOLUI_UNIVERSAL_AGENT_USAGE_PROTOCOL_v0.1.md`
+- This checkpoint: `docs/CONTINUITY_CHECKPOINT_2026-12-29.md`
+
+## 3. Last confirmed state
+
+- Public GitHub read through connected GitHub tools: **OBSERVED / EXECUTED**.
+- A dedicated documentation branch was created: **EXECUTED**.
+- UAUP v0.1 draft was created, fetched back, and checked: **EXECUTED / READ-BACK VERIFIED**.
+- Draft PR #1 was opened; it remains a draft and is not merged: **EXECUTED**.
+- The protocol now includes context-pressure, incident-triage, checkpoint, and recovery rules: **WRITTEN**; read-back of the latest appended section is still pending at the time this checkpoint was authored.
+- Jetpost review request was sent to Camillo's MUSE; Jetpost returned `outcome: waiting`. MUSE is not automatically woken by this action: **EXECUTED / WAITING**.
+- No executor tests were run by ChatGPT in this host session: **NOT RUN**.
+- No code, executor, schema, workflow, private engine, or production behavior was changed.
+- No persistent modification to ChatGPT's own host configuration has been demonstrated.
+
+## 4. User-reported incident / diagnosis status
+
+The user reports that in the previous session ChatGPT appeared to pursue knowledge too quickly, expanded context, and may have become overloaded or encountered a filter.
+
+**This is a user observation, not a confirmed technical diagnosis.**
+
+Current classification: `UNKNOWN / POSSIBLY COMPOUND`.
+
+Hypotheses to keep separate:
+1. Context pressure/truncation or excessive parallel exploration.
+2. Safety/policy restriction.
+3. Tool permission, timeout, or rate limit.
+4. Orchestration/state/handoff failure.
+5. Reasoning or planning error.
+
+No logs or direct evidence currently establish which cause occurred. Do not claim a filter was triggered or that a context limit was reached without evidence.
+
+## 5. Operating corrections
+
+- One objective and one bounded improvement per wave.
+- Do not conduct broad research just to accumulate knowledge.
+- Before any expansion, ask whether the new information can change the next decision.
+- Keep the checkpoint short and update it after meaningful actions.
+- Separate planned, attempted, executed, and verified.
+- Stop fan-out and research when context becomes fragmented, facts repeat, or the next action is clear.
+- Preserve the last known-good checkpoint; append new events rather than overwriting history.
+- For a suspected incident, triage context, policy, tool, orchestration, and reasoning separately.
+- Do not call a manual summary automatic persistence or wake/resume.
+
+## 6. Next actions — in order
+
+1. Fetch the updated UAUP file from the working branch and verify the new continuity/recovery section.
+2. Create this checkpoint file on the same documentation branch and fetch it back.
+3. Update the PR description or add a PR comment noting the continuity section and incident classification.
+4. Ask MUSE to review the protocol and supply the exact adapter/API and prior session evidence, without requesting broad research.
+5. Wait for MUSE's response; do not repeatedly poll or fan out.
+6. Only after review, select one next small improvement (likely a machine-readable host capability profile).
+
+## 7. Resume instructions for a future agent/session
+
+Read this checkpoint first, then the current branch version of the UAUP file, then the latest PR/Jetpost updates. Verify the branch head and file hashes. Do not repeat initial repository discovery unless the refs are missing or invalid. Continue at the first incomplete next action above.
+
+## 8. Evidence labels
+
+- **OBSERVED:** visible in a source/tool result.
+- **EXECUTED:** operation actually completed.
+- **VERIFIED:** read-back or independent check confirmed it.
+- **CLAIMED:** reported but not independently checked.
+- **NOT RUN:** operation was not executed.
+- **UNKNOWN:** evidence is insufficient.
+
+Never upgrade a claim to verified without a new evidence artifact.
