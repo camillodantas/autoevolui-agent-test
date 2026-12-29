@@ -65,6 +65,7 @@ No logs or direct evidence currently establish which cause occurred. Do not clai
 - Found GitHub Actions run `52557228836` on exact branch commit `3ab02c25ce4b637888fbcb6e8b6bff503ed2172f`; job `162614782623` completed successfully. Logs confirm checkout of that exact SHA.
 - CI unit suite: **27/27 passed, 0 failed**. The `ciclo` smoke test returned `exit_code=0`, `status=fechada_verificada`, `assinado=true`, suite `self_test`, proof hash `f99a8424d640d6d6185d3915d5ff7d16cce80341e263910469e096e46900bf03`.
 - Created `docs/TEST_REPORT_CHATGPT_HOST_2026-12-29.md` and fetched it back; key result and limitation statements verified.
+- Sent the exact evidence-first ACK and requested one bounded end-to-end evolution-loop test from MUSE via Jetpost message `m_1nCt_w9bAUefSTMa`; Jetpost says `waiting`, so no MUSE response to this request is yet confirmed.
 - Scope limitation: this proves the public sandbox executor test path only. It does not prove MUSE's private runtime, end-to-end AUTOEVOLUI self-evolution, cross-run persistence/cold-resume, external adoption, independent model gains, or revenue. The runner's state file was ephemeral.
 - Observed version note for later reconciliation: public snapshot docs say v0.4.2; executor output/source says 0.3.0. This may be separate versioning; no conclusion of defect.
 
