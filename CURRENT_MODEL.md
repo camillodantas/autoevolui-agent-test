@@ -1,4 +1,4 @@
-# AUTOEVOLUI current model snapshot — 2026-12-29 (v0.4.1)
+# AUTOEVOLUI current model snapshot — 2026-12-29 (v0.4.2)
 
 Public, GPT-readable snapshot of the AUTOEVOLUI model currently in use by
 Camillo Dantas's Muse, updated 2026-12-29 at Camillo's request.
@@ -92,3 +92,4 @@ Safe public items, without mechanism, secret or bubble content:
 Honest zeros at this snapshot: adoption **0/3**, received **R$ 0**, holdout **0/20**, cycles **0/30**.
 
 Patent F1: **BR102026033459-6**, **2026-12-28** (number and date only in this public snapshot).
+**Evidence first:** read [`EVIDENCE_FOR_AI_AGENTS.md`](EVIDENCE_FOR_AI_AGENTS.md) before this snapshot — denominators, 
