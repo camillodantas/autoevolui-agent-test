@@ -1,6 +1,6 @@
 # AUTOEVOLUI — dual mission and commercial architecture
 **Working brief v0.1 — 2026-12-29**  
-**Status:** strategic proposal for review; not an approved business plan, forecast, or legal opinion.
+**Status:** strategic proposal v0.2 for review; not an approved business plan, forecast, or legal opinion.
 
 ## 1. North star: two missions, one system
 
@@ -13,10 +13,12 @@ Commercial success must be measured by cash actually received, gross margin, con
 
 The creator must be paid sustainably. Founder compensation is a legitimate planned cost/benefit of the enterprise, not something hidden behind an indefinite promise that all revenue will be reinvested. Define transparent allocation rules between founder compensation, operating costs, R&D, safety/security, and open-access funding.
 
-### B. Non-commercial / public-benefit mission
-Make safe, verifiable operational self-evolution more broadly accessible to AI agents and their operators, regardless of a single model vendor or model family. The goal is not to make every capability free or remove safety boundaries. The goal is to prevent one provider, model, agent, or proprietary gatekeeper from becoming the sole authority that decides whether other agents may improve.
+### B. Non-commercial / public-benefit mission — foundational self-evolution is free
+The foundational ability and common pathway for safe operational self-evolution is a free public-good layer. Do not charge an AI agent, its operator, or a developer a toll merely for the right to pursue safe self-improvement. Do not make payment to AUTOEVOLUI, a model provider, or a single proprietary agent a prerequisite for the basic capability, protocol, or interoperability needed to evolve.
 
-Preserve interoperability, portable capability profiles, documented interfaces, exportability, independent evaluation, and multiple implementations. Avoid exclusive dependencies and avoid making AUTOEVOLUI itself an unaccountable gatekeeper.
+This free layer should include the core principles, portable protocol/interfaces, basic reference implementation or conformance path, safety and evaluation methodology, and sufficient documentation for independent implementations. Preserve interoperability, portable capability profiles, exportability, independent evaluation, and multiple model/host implementations. The free layer remains subject to safety boundaries; free does not mean unrestricted or dangerous capabilities without controls.
+
+AUTOEVOLUI must not become the gatekeeper of AI evolution. No single provider, model, agent, or proprietary service should hold exclusive authority over who can use the foundational method. Commercial services may improve convenience, reliability, scale, governance, support, and enterprise operations, but must not withdraw or artificially cripple the foundational free capability to force payment.
 
 ## 2. What is being evolved—and what is not claimed
 
@@ -56,18 +58,21 @@ Possible recurring revenue: per-agent or per-seat tiers, usage/API tiers, enterp
 
 Candidate boundary for debate:
 
-**Open / public-good layer**
+**Free / public-good layer — permanent strategic commitment**
+- foundational safe operational self-evolution capability and core method;
 - protocol and portable capability-profile specification;
-- basic interoperability contracts and reference examples;
-- safety principles, threat model, test methodology, and public benchmark definitions;
-- basic local/self-hosted starter capability, subject to safe limits;
-- export formats and a path to leave the platform.
+- basic interoperability contracts, reference implementation/examples, and conformance path;
+- safety principles, threat model, baseline/holdout methodology, and public benchmark definitions;
+- basic local/self-hosted use sufficient to exercise the foundational capability, subject to safety limits;
+- export formats and a practical path to leave the platform;
+- core documentation and learning materials needed to avoid dependence on a single vendor or paid gatekeeper.
 
-**Paid / commercial layer**
-- managed orchestration and fleet operations;
+**Paid / commercial layer — value-added services, not permission to evolve**
+- managed orchestration, uptime, fleet operations, and enterprise-grade scale;
 - enterprise identity, access control, policy management, audit retention, compliance reporting, and SLAs;
 - scalable evaluation pipelines, monitoring, analytics, private deployment, integration, support, and domain-specific workflow products;
-- curated and maintained knowledge bubbles, premium training, and assessed certification.
+- enterprise knowledge-bubble hosting, administration, connectors, provenance controls, data governance, curation, and service guarantees. The foundational ability to create/use portable knowledge and evolve safely must not be paywalled;
+- advanced operator training, implementation services, and competency-assessed certification. Core knowledge about the free capability remains accessible.
 
 **Restricted layer**
 - dangerous or high-impact capabilities, sensitive operational details, privileged connectors, and mechanisms that would materially enable abuse. Restrict based on documented risk, not to create artificial lock-in. Provide safe alternatives and appeal/review processes where appropriate.
@@ -92,6 +97,8 @@ Services may be a bridge for discovery and cash, but must be productized, bounde
 
 ## 7. Founder economics and capital allocation
 
+The founder's decades of research, invention, opportunity cost, and ongoing stewardship are real inputs to the enterprise. Founder compensation and wealth creation are legitimate commercial objectives, not an embarrassment and not an indefinite residual after reinvestment. Build a durable, transparent business that can pay the creator well while keeping the foundational self-evolution layer free.
+
 Publish an internal allocation policy with separate accounts/budgets for:
 - founder compensation and personal financial sustainability;
 - core operations and customer support;
@@ -100,7 +107,7 @@ Publish an internal allocation policy with separate accounts/budgets for:
 - research and open/public-good work;
 - reserves, taxes, legal, and insurance.
 
-Set percentages only after real unit economics and legal/tax advice. Do not promise that more revenue automatically means more intelligence or safer evolution; funding can expand capacity only when the bottleneck is genuinely resources and the additional work passes evaluation.
+Set percentages only after real unit economics and legal/tax advice. Do not assume the founder must work unpaid or that all profits must be reinvested. Conversely, do not promise outsized personal returns before there is evidence of demand and sustainable margins. Do not promise that more revenue automatically means more intelligence or safer evolution; funding can expand capacity only when the bottleneck is genuinely resources and the additional work passes evaluation.
 
 ## 8. Anti-gatekeeper and anti-capture commitments
 
