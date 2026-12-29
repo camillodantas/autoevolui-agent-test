@@ -266,3 +266,102 @@ This is a narrow case study, not proof of universal compatibility.
 - **Wave 5:** test one bounded operational improvement against a baseline on an independent holdout.
 
 Do not call this protocol universal or stable until at least two materially different hosts complete the mandatory conformance tests and an independent reviewer checks the results.
+
+
+## 12. Continuity, context pressure, and incident recovery
+
+### 12.1 Operating rule
+
+Do not maximize knowledge gathered per session. Maximize verified progress per bounded work wave. Broad research, parallel agent requests, and large context expansions are not goals in themselves. Stop expanding context when the next action is already clear or when new information is no longer changing the decision.
+
+### 12.2 Keep a durable checkpoint
+
+At the end of each meaningful wave, and before any potentially context-heavy exploration, write a compact checkpoint to the project's durable record. Also leave a concise human-readable checkpoint in the active chat when possible.
+
+Every checkpoint must include:
+- timestamp and session/host identifier when known;
+- protocol, repository, branch, commit, and document version;
+- objective and current wave;
+- last confirmed state (not intention);
+- actions actually executed, with tool/run references;
+- files changed and read-back verification;
+- tests run, denominator, exit codes, and results—or explicitly `NOT RUN`;
+- unresolved questions and hypotheses, clearly separated;
+- suspected incident class, evidence, and confidence;
+- next single smallest action;
+- rollback or recovery path.
+
+Never write secrets, credentials, private client data, or sensitive personal data into a checkpoint.
+
+### 12.3 Incident triage: do not guess the cause
+
+When continuity degrades, classify the incident across these independent dimensions:
+
+1. **Context pressure / truncation:** excessive or fragmented context, missing earlier decisions, repeated rediscovery, contradictions, or loss of the active objective.
+2. **Safety/policy filter:** a specific refusal, restriction, or blocked request. Record the exact user-visible behavior and the applicable policy category if known; do not infer hidden filter activation from silence or a generic failure.
+3. **Tool / permission boundary:** unavailable connector, denied permission, missing runtime, rate limit, timeout, or failed operation.
+4. **Orchestration / state failure:** wrong route, missing agent wake-up, stale checkpoint, failed handoff, session mismatch, or idempotency conflict.
+5. **Reasoning / planning error:** unsupported inference, mistaken interpretation, poor sequencing, or failure to respect a known constraint.
+6. **Unknown / compound:** use when evidence is insufficient or multiple causes may have interacted.
+
+For each suspected cause record: observation, evidence source, alternative explanations, confidence (low/medium/high), and a falsification test. A hypothesis is not a diagnosis.
+
+### 12.4 Recovery procedure
+
+On detecting a possible incident:
+
+1. Stop new research, agent fan-out, and nonessential tool calls.
+2. Preserve the current state; do not overwrite the last known-good checkpoint.
+3. Retrieve the latest checkpoint and verify its branch/ref/hash.
+4. Reconstruct only: objective, constraints, last confirmed action, open blockers, and next action.
+5. Compare the current state with the checkpoint; list discrepancies.
+6. Run one minimal read-only check to distinguish context loss from tool/orchestration failure, if available.
+7. Resume with one bounded action. Do not restart broad discovery unless the checkpoint is missing or invalid.
+8. After recovery, record what was recovered, what remains unknown, and whether the incident hypothesis was supported.
+
+### 12.5 Context budget and stop conditions
+
+Use short waves. Before expanding research, ask whether the information could change the next decision. Stop or checkpoint when:
+- the same facts are being re-read without changing the plan;
+- the number of open hypotheses is growing faster than they can be tested;
+- the active objective is becoming unclear;
+- earlier constraints are being repeated or contradicted;
+- tool calls are failing repeatedly;
+- the session is approaching a context boundary or handoff.
+
+Prefer a compact index plus linked detailed records over copying the entire history into every new session. Keep one canonical checkpoint pointer and append new events rather than rewriting history.
+
+### 12.6 Event log format
+
+Use append-only entries with this structure:
+
+```yaml
+event_id: "stable-id"
+timestamp: "ISO-8601-or-unknown"
+session: "host/session-or-unknown"
+type: "DISCOVERY | ACTION | TEST | DECISION | INCIDENT | RECOVERY | HANDOFF"
+objective: "short objective"
+observed: []
+executed: []
+not_executed: []
+evidence_refs: []
+hypotheses:
+  - claim: "possible explanation"
+    confidence: "low | medium | high"
+    falsifier: "test that could disprove it"
+incident_class: "none | context | policy | tool | orchestration | reasoning | compound | unknown"
+decision: "decision or none"
+next_action: "one smallest next step"
+checkpoint_ref: "canonical record or none"
+```
+
+A session summary is not a substitute for the event log. A tool acknowledgement is not proof that an external operation succeeded. Keep the distinction between `planned`, `attempted`, `executed`, and `verified`.
+
+### 12.7 ChatGPT web host recovery rule
+
+For this ChatGPT web host, current documented evidence is public GitHub read access and Jetpost comment capability. Repository test execution and persistent modification of the ChatGPT host itself have not been demonstrated. Therefore:
+- use the GitHub branch/PR and Jetpost note as external records;
+- retrieve the latest checkpoint before resuming;
+- do not claim AUTOEVOLUI is installed in the ChatGPT host;
+- do not treat conversation memory alone as a durable project checkpoint;
+- keep a concise checkpoint in the chat for immediate human visibility.
