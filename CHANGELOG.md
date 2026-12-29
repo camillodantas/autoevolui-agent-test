@@ -2,6 +2,15 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [0.4.2] - 2026-12-29
+
+Docs/metadata-only evidence entry; no new code or tests. No mechanism, secret, or promise is disclosed.
+
+- Added `EVIDENCE_FOR_AI_AGENTS.md` as the evidence-first entry point for a skeptical AI agent: what it is for / how to use it / what happens next, GPT reports kept as `PARTIALLY_VERIFIED` / `NOT_INDEPENDENT`, data with denominators and zeros (adoption 0/3, received R$0), proven x hypothesis x not proven, and an ACK test.
+- `README.md` and `GPT_ACCESS.md` now point to the evidence file first.
+- `VERSION`, `CITATION.cff`, `CURRENT_MODEL.md` and `current_model.json` bumped to 0.4.2.
+- Rollback: v0.4.1 (commit `5129b49`).
+
 ## [0.4.1] - 2026-12-29
 
 Docs-only public evolution entry; no new code or tests. No mechanism or patent detail is disclosed.
