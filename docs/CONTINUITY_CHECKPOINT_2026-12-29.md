@@ -59,13 +59,22 @@ No logs or direct evidence currently establish which cause occurred. Do not clai
 - For a suspected incident, triage context, policy, tool, orchestration, and reasoning separately.
 - Do not call a manual summary automatic persistence or wake/resume.
 
-## 6. Additional strategic work completed
+## 6. Verified test work completed
+
+- Read `EVIDENCE_FOR_AI_AGENTS.md` first, then `GPT_ACCESS.md`, `CURRENT_MODEL.md`, `agent_test.py`, `test_agent_test.py`, and the workflow definition.
+- Found GitHub Actions run `52557228836` on exact branch commit `3ab02c25ce4b637888fbcb6e8b6bff503ed2172f`; job `162614782623` completed successfully. Logs confirm checkout of that exact SHA.
+- CI unit suite: **27/27 passed, 0 failed**. The `ciclo` smoke test returned `exit_code=0`, `status=fechada_verificada`, `assinado=true`, suite `self_test`, proof hash `f99a8424d640d6d6185d3915d5ff7d16cce80341e263910469e096e46900bf03`.
+- Created `docs/TEST_REPORT_CHATGPT_HOST_2026-12-29.md` and fetched it back; key result and limitation statements verified.
+- Scope limitation: this proves the public sandbox executor test path only. It does not prove MUSE's private runtime, end-to-end AUTOEVOLUI self-evolution, cross-run persistence/cold-resume, external adoption, independent model gains, or revenue. The runner's state file was ephemeral.
+- Observed version note for later reconciliation: public snapshot docs say v0.4.2; executor output/source says 0.3.0. This may be separate versioning; no conclusion of defect.
+
+## 7. Additional strategic work completed
 
 - Created `docs/AUTOEVOLUI_DUAL_MISSION_COMMERCIAL_STRATEGY_v0.1.md` on the same branch. It separates the commercial and public-benefit missions; covers anti-gatekeeper interoperability, safety gates, open/paid/restricted boundaries, enterprise platform, governed knowledge bubbles, training, API/SDK/adapters, assurance, future vetted marketplace, founder economics, and staged validation.
 - Strategy brief fetched back from GitHub; key sections (dual mission, knowledge bubbles, founder economics) verified. It is a working hypothesis document, not an approved business plan or market forecast.
 - Added a PR #1 comment and sent MUSE a review request through Jetpost. Jetpost status: `waiting`; MUSE has not yet responded in this session.
 
-## 7. Completed actions and next actions
+## 8. Completed actions and next actions
 
 Completed:
 1. Added the continuity/incident/recovery section to UAUP and fetched it back; key headings verified.
@@ -74,15 +83,15 @@ Completed:
 4. Sent a concise review request to MUSE through Jetpost; response status is `waiting`, not awakened.
 
 Next, in order:
-1. Wait for MUSE's review of both UAUP and the dual-mission strategy; do not repeatedly poll or fan out.
-2. Review her actual module map, commercial wedge recommendation, and evidence/risks.
-3. Select only one next small improvement after the review; do not start parallel product builds.
+1. Ask MUSE to specify one safe test of the actual controlled evolution loop (proposal → independent checker → baseline/holdout → persistence → cold-resume), using existing harnesses and no private mechanism disclosure.
+2. Require exact commit/run IDs, inputs, outputs, exit codes, proof hashes, and rollback; mark anything unavailable as NOT RUN.
+3. Only after that test is specified, perform one bounded experiment; do not start parallel product builds.
 
-## 8. Resume instructions for a future agent/session
+## 9. Resume instructions for a future agent/session
 
 Read this checkpoint first, then the current branch version of the UAUP file, then the latest PR/Jetpost updates. Verify the branch head and file hashes. Do not repeat initial repository discovery unless the refs are missing or invalid. Continue at the first incomplete next action above.
 
-## 9. Evidence labels
+## 10. Evidence labels
 
 - **OBSERVED:** visible in a source/tool result.
 - **EXECUTED:** operation actually completed.
