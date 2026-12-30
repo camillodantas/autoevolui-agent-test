@@ -70,4 +70,4 @@ See [`CITATION.cff`](CITATION.cff). Version: see [`VERSION`](VERSION).
 
 ## License
 
-MIT — see [`LICENSE`](LICENSE).
+See [`LICENSE`](LICENSE).
