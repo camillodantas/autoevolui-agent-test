@@ -27,6 +27,7 @@ import secrets
 import stat
 import subprocess
 import sys
+import time
 import unicodedata
 from pathlib import Path
 from typing import Any, Iterator
@@ -35,6 +36,10 @@ try:
     import fcntl
 except ImportError:  # pragma: no cover - non-POSIX fallback
     fcntl = None  # type: ignore[assignment]
+try:
+    import msvcrt
+except ImportError:
+    msvcrt = None  # type: ignore[assignment]
 
 VERSION = "0.3.0"
 GATES = ("padrao", "lei;plataforma;gate_dono")
@@ -466,6 +471,29 @@ def save_state(path: Path, state: dict[str, Any], key: bytes) -> None:
         os.close(directory_fd)
 
 
+# Windows locks are mandatory: lock one byte far past the content so readers are not blocked.
+_WINDOWS_LOCK_OFFSET = 1 << 30
+_WINDOWS_LOCK_TIMEOUT = 30.0
+
+
+def _lock_windows(descriptor: int) -> None:
+    deadline = time.monotonic() + _WINDOWS_LOCK_TIMEOUT
+    while True:
+        os.lseek(descriptor, _WINDOWS_LOCK_OFFSET, os.SEEK_SET)
+        try:
+            msvcrt.locking(descriptor, msvcrt.LK_NBLCK, 1)
+            return
+        except OSError:
+            if time.monotonic() >= deadline:
+                raise
+            time.sleep(0.02)
+
+
+def _unlock_windows(descriptor: int) -> None:
+    os.lseek(descriptor, _WINDOWS_LOCK_OFFSET, os.SEEK_SET)
+    msvcrt.locking(descriptor, msvcrt.LK_UNLCK, 1)
+
+
 @contextlib.contextmanager
 def _state_lock(state_path: Path) -> Iterator[None]:
     """Serialize load-modify-save so concurrent duplicates cannot both win."""
@@ -474,11 +502,15 @@ def _state_lock(state_path: Path) -> Iterator[None]:
     with lock_path.open("a+", encoding="utf-8") as handle:
         if fcntl is not None:
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX)
+        elif msvcrt is not None:
+            _lock_windows(handle.fileno())
         try:
             yield
         finally:
             if fcntl is not None:
                 fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
+            elif msvcrt is not None:
+                _unlock_windows(handle.fileno())
 
 
 def run_suite(name: str) -> tuple[int, str]:

@@ -520,5 +520,58 @@ class TestV022VariantesSchemaProva(unittest.TestCase):
         self.assertFalse(agent_test.verify_response(unsigned, key))
 
 
+class TestConcurrentWrites(unittest.TestCase):
+    """Twelve real processes share one state file, on every platform."""
+
+    WORKERS = 12
+
+    def run_workers(self, same_key):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            state = root / "state.json"
+            workers = []
+            for index in range(self.WORKERS):
+                envelope = root / f"envelope-{index}.json"
+                envelope.write_text(
+                    json.dumps(
+                        call(
+                            id=f"call-{index}",
+                            verbo="abrir",
+                            tarefa_id=f"task-{index}",
+                            idempotencia="shared" if same_key else f"key-{index}",
+                        )
+                    ),
+                    encoding="utf-8",
+                )
+                workers.append(
+                    subprocess.Popen(
+                        [
+                            sys.executable,
+                            agent_test.__file__,
+                            "--scope",
+                            "escrever",
+                            "--state",
+                            str(state),
+                            "--envelope-file",
+                            str(envelope),
+                        ],
+                        stdout=subprocess.PIPE,
+                        stderr=subprocess.PIPE,
+                    )
+                )
+            outputs = [worker.communicate(timeout=60) for worker in workers]
+            crashes = [err for _, err in outputs if b"Traceback" in err]
+            accepted = sum(worker.returncode == 0 for worker in workers)
+            loaded, _ = agent_test.load_state(state)
+            stored = len(loaded["tarefas"])
+            return accepted, stored, len(crashes)
+
+    def test_distinct_keys_are_all_stored(self):
+        self.assertEqual(self.run_workers(False), (self.WORKERS, self.WORKERS, 0))
+
+    def test_shared_key_is_accepted_once(self):
+        self.assertEqual(self.run_workers(True), (1, 1, 0))
+
+
 if __name__ == "__main__":
     unittest.main()
