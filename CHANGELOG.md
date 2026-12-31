@@ -2,6 +2,11 @@
 
 All notable changes to this public test surface are recorded here.
 
+## [Unreleased]
+
+- Fixed: on Windows the state lock was a no-op (`fcntl` is POSIX-only), so simultaneous writers could crash, corrupt the state file or lose accepted tasks. The lock now uses `msvcrt` there; POSIX behaviour is unchanged.
+- Added: tests with 12 real processes writing to one state file.
+
 ## [0.4.2] - 2026-12-29
 
 Docs/metadata-only evidence entry; no new code or tests. No mechanism, secret, or promise is disclosed.
